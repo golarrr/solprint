@@ -1,0 +1,17 @@
+.hero-art .art-mark{position:relative;min-height:420px;isolation:isolate}
+.imprint-lines{position:absolute;width:100%;height:100%;inset:0;overflow:visible;pointer-events:none}
+.imprint-trace{fill:none;stroke:#a56aef;stroke-width:1.5;opacity:.85;stroke-linecap:square}
+.imprint-trace:nth-of-type(3n){stroke:#14f195}
+.imprint-trace:nth-of-type(5n){stroke:#ff4d6d}
+.imprint-guide,.imprint-center{fill:none;stroke:#65516c;stroke-width:1;stroke-dasharray:3 6}
+.imprint-seal{width:clamp(106px,15vw,168px);aspect-ratio:1;display:grid;place-items:center;transform:rotate(-9deg);box-shadow:0 24px 70px #000a;z-index:2}
+.imprint-seal img{width:100%;height:auto;display:block}
+.imprint-scan{position:absolute;left:8%;right:8%;top:30%;height:2px;background:linear-gradient(90deg,transparent,var(--mint) 20%,var(--acid) 50%,var(--mint) 80%,transparent);box-shadow:0 5px 20px #14f1958c;opacity:0;z-index:3;pointer-events:none}
+.imprint-coordinate{position:absolute;bottom:12%;color:#aca0b6;font:500 10px var(--mono);letter-spacing:.04em}
+.imprint-coordinate-left{left:6%}.imprint-coordinate-right{right:6%}
+.imprint-replay{position:relative;border:0;background:transparent;color:var(--acid);font:600 11px var(--mono);letter-spacing:.04em;padding:10px 0 10px 12px;min-height:44px;white-space:nowrap}
+.imprint-replay:hover{text-decoration:underline;text-underline-offset:5px}
+.imprint-replay span{padding-left:7px}
+@media(max-width:700px){.hero-art .art-mark{min-height:310px}}
+@media(max-width:400px){.hero-art .art-mark{min-height:245px}.imprint-coordinate{font-size:8px;bottom:7%}.imprint-replay{font-size:9px}.imprint-seal{width:102px}}
+@media(prefers-reduced-motion:reduce){.imprint-scan,.imprint-replay{display:none}}

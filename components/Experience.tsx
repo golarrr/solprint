@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { isSolanaAddress } from '../lib/address.mjs';
+import HeroImprint from './HeroImprint';
 
 export default function Experience() {
   const router = useRouter();
@@ -38,11 +39,7 @@ export default function Experience() {
           </form>
           <p className="under-form">Read-only lookup · No wallet connection or signature required</p>
         </div>
-        <div className="hero-art" aria-hidden="true">
-          <div className="art-head"><span>THE WALLET PRESS</span><span>PUBLIC RECORD / SOL</span></div>
-          <div className="art-mark"><Image src="/brand/approved-square.svg" alt="" width={420} height={420} /></div>
-          <div className="art-foot"><span>AN ADDRESS IS ENOUGH TO START.</span><span>NO SIGN-IN NEEDED ↗</span></div>
-        </div>
+        <HeroImprint />
       </section>
       <div className="ticker" aria-hidden="true"><div>PUBLIC ADDRESS <span>✳</span> TOKEN HOLDINGS <span>✳</span> COINGECKO PRICES <span>✳</span> RECENT SIGNATURES <span>✳</span> PUBLIC ADDRESS <span>✳</span> TOKEN HOLDINGS <span>✳</span></div></div>
       <section className="coverage" id="coverage">
