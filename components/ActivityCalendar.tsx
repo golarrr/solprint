@@ -2,8 +2,8 @@
 
 import {useState} from 'react';
 
-export default function ActivityCalendar({start,end,activity}:{
-  start:string;end:string;activity:{date:string;transactions:number}[];
+export default function ActivityCalendar({start,end,activity,onInteract}:{
+  start:string;end:string;activity:{date:string;transactions:number}[];onInteract:()=>void;
 }) {
   const [selected,setSelected] = useState<string|null>(null);
   const counts = new Map(activity.map(day=>[day.date,day.transactions]));
@@ -15,10 +15,10 @@ export default function ActivityCalendar({start,end,activity}:{
   const peak = Math.max(1,...activity.map(day=>day.transactions));
   const detail = selected ? `${selected}: ${counts.get(selected) ?? 0} distinct transaction signatures in returned trade records` : 'Select a date for its observed count.';
 
-  return <div className="activity-calendar" onClick={event=>event.stopPropagation()}
+  return <div className="activity-calendar" onClick={event=>event.stopPropagation()} onPointerDown={onInteract}
     onTouchStart={event=>event.stopPropagation()} onTouchEnd={event=>event.stopPropagation()}>
     <p className="calendar-caption">Observed trade dates · UTC · scroll sideways to explore →</p>
-    <div className="calendar-scroll" role="group" aria-label="Observed trading activity by UTC date">
+    <div className="calendar-scroll" role="group" aria-label="Observed trading activity by UTC date" tabIndex={0}>
       <div className="calendar-grid">
         {Array.from({length:first.getUTCDay()},(_,index)=><span key={`pad-${index}`} aria-hidden="true"/>)}
         {days.map(date=>{

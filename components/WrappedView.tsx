@@ -4,6 +4,7 @@ import {useCallback,useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {useRouter} from 'next/navigation';
+import {animate,createScope,stagger} from 'animejs';
 import type {TradeHistory} from '../lib/wallet-history';
 import type {TradePeriod} from '../lib/trade-period.mjs';
 import ActivityCalendar from './ActivityCalendar';
@@ -21,6 +22,8 @@ export default function WrappedView({address,period}:{address:string;period:Trad
   const [reducedMotion,setReducedMotion] = useState(false);
   const touchStart = useRef<number|null>(null);
   const ignoreClick = useRef(false);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const rankingRef = useRef<HTMLOListElement>(null);
   const walletUrl = `/wallet/${encodeURIComponent(address)}`;
 
   useEffect(() => {
@@ -49,7 +52,7 @@ export default function WrappedView({address,period}:{address:string;period:Trad
 
   useEffect(() => {
     const onKey = (event:KeyboardEvent) => {
-      if (event.target instanceof HTMLElement && event.target.closest('button,a,input,[role="button"]')) return;
+      if (event.target instanceof HTMLElement && event.target.closest('button,a,input,[role="button"],.wrapped-ranking,.calendar-scroll')) return;
       if (event.key === 'ArrowRight') {event.preventDefault();setPaused(true);go(1);}
       if (event.key === 'ArrowLeft') {event.preventDefault();setPaused(true);go(-1);}
       if (event.key === 'Escape') router.push(walletUrl);
@@ -65,6 +68,34 @@ export default function WrappedView({address,period}:{address:string;period:Trad
     const timer = window.setTimeout(()=>go(1),[1,2,3,4,5,7].includes(chapter) ? 15000 : 7000);
     return () => window.clearTimeout(timer);
   },[data,paused,reducedMotion,chapter,go]);
+
+  useEffect(() => {
+    const root = stageRef.current;
+    if (!data || !root) return;
+    if (rankingRef.current) rankingRef.current.scrollLeft = 0;
+    if (reducedMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) return;
+    const scope = createScope({root}).add(() => {
+      const title = root.querySelector('.wrapped-copy h1');
+      const cards = root.querySelectorAll('.wrapped-ranking li');
+      if (title && cards.length === 0) {
+        animate(title,{
+          clipPath:['inset(0 18% 0 0)','inset(0 0% 0 0)'],
+          duration:520,
+          ease:'outExpo',
+        });
+      }
+      if (cards.length) {
+        animate(cards,{
+          translateX:[28,0],
+          opacity:[0.65,1],
+          duration:430,
+          delay:stagger(75),
+          ease:'outExpo',
+        });
+      }
+    });
+    return () => scope.revert();
+  },[data,chapter,reducedMotion]);
 
   if (!data) return <main className="wrapped-loading">
     <Image src="/brand/lockup-ink.svg" alt="SOLPRINT" width={550} height={110}/>
@@ -98,7 +129,7 @@ export default function WrappedView({address,period}:{address:string;period:Trad
       <button type="button" disabled={reducedMotion} onClick={()=>setPaused(value=>!value)} aria-label={reducedMotion ? 'Automatic advancement disabled by reduced-motion preference' : paused ? 'Resume automatic advancement' : 'Pause automatic advancement'}>{reducedMotion ? 'Manual' : paused ? 'Play ▶' : 'Pause ‖'}</button>
     </div>
     <div className="wrapped-progress" aria-label={`Chapter ${chapter+1} of ${slides.length}`}>{slides.map((_,index)=><span key={index} className={index<=chapter ? 'filled' : ''}/>)}</div>
-    <div className="wrapped-stage" onClick={event => {
+    <div className="wrapped-stage" ref={stageRef} onClick={event => {
        if (ignoreClick.current) {ignoreClick.current=false;return;}
        if (event.target instanceof Element && event.target.closest('button,a,.wrapped-ranking,.activity-calendar')) return;
       setPaused(true);
@@ -114,8 +145,9 @@ export default function WrappedView({address,period}:{address:string;period:Trad
         <span className="wrapped-label">{slide.label}</span>
         <h1>{slide.title}</h1>
          {slide.figure && <div className="wrapped-figure">{slide.figure}<small>{slide.unit}</small></div>}
-         {slide.items && <ol className="wrapped-ranking" aria-label="Swipe or scroll to view ranked cards"
-           onClick={event=>event.stopPropagation()} onTouchStart={event=>event.stopPropagation()} onTouchEnd={event=>event.stopPropagation()}>
+         {slide.items && <ol className="wrapped-ranking" ref={rankingRef} aria-label="Swipe or scroll to view ranked cards" tabIndex={0}
+           onClick={event=>event.stopPropagation()} onPointerDown={()=>setPaused(true)}
+           onTouchStart={event=>event.stopPropagation()} onTouchEnd={event=>event.stopPropagation()}>
            {slide.items.length ? slide.items.map((item,index)=>{
            const meta = item.kind === 'token' ? data.tokenMetadata[item.id] : null;
            return <li key={item.id}>
@@ -130,7 +162,7 @@ export default function WrappedView({address,period}:{address:string;period:Trad
              <span className="rank-volume">{item.volumeUsd ? `${item.volumeUsd} observed pool-trade USD` : 'USD amount unavailable'}<small>{item.pricedRecords} of {item.records} pool records have USD values; multi-hop records can overlap</small></span>
            </li>;
          }) : <li>No indexed trade records for this ranking.</li>}</ol>}
-         {slide.calendar && <ActivityCalendar start={data.requestedStart} end={data.requestedEnd} activity={data.dailyActivity}/>}
+          {slide.calendar && <ActivityCalendar start={data.requestedStart} end={data.requestedEnd} activity={data.dailyActivity} onInteract={()=>setPaused(true)}/>}
         <p>{slide.body}</p>
       </div>
     </div>

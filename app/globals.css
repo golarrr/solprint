@@ -139,7 +139,12 @@ footer .logo img{width:165px}
 .wrapped-figure{display:flex;align-items:baseline;flex-wrap:wrap;gap:12px 24px;border-top:2px solid currentColor;padding-top:16px;font:800 clamp(56px,8vw,120px)/1 var(--display);letter-spacing:-.08em;overflow-wrap:anywhere}
 .wrapped-figure small{font:600 12px/1.4 var(--mono);letter-spacing:.02em;max-width:240px}
 .wrapped-ranking{list-style:none;padding:5px 0 14px;margin:0;display:flex;gap:14px;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;pointer-events:auto;cursor:default}
+.wrapped-ranking:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+.wrapped-ranking::-webkit-scrollbar,.calendar-scroll::-webkit-scrollbar{height:8px}
+.wrapped-ranking::-webkit-scrollbar-thumb,.calendar-scroll::-webkit-scrollbar-thumb{background:currentColor;border-radius:8px}
 .wrapped-ranking li{display:flex;flex-direction:column;align-items:flex-start;gap:14px;flex:0 0 clamp(240px,29vw,315px);scroll-snap-align:start;border:2px solid currentColor;border-radius:19px;padding:18px;min-height:285px;background:rgba(255,255,255,.14);font:600 13px/1.3 var(--mono)}
+.wrapped-ranking li:first-child{background:var(--wrap-fg);color:var(--wrap-bg)}
+.wrapped-ranking li:not(:first-child){background:color-mix(in srgb,var(--wrap-bg) 75%,var(--wrap-fg) 25%)}
 .rank-index{font-size:11px;letter-spacing:.07em}
 .wrapped-ranking img,.rank-icon{width:58px;height:58px;border-radius:50%;object-fit:cover;flex:none;background:var(--ink);color:var(--paper)}
 .rank-icon{display:grid;place-items:center;font-size:12px}
@@ -148,7 +153,7 @@ footer .logo img{width:165px}
 .rank-name a{text-decoration:underline;text-underline-offset:4px}
 .wrapped-ranking strong{font:800 30px/1 var(--display)}
 .wrapped-ranking strong small,.rank-volume small{display:block;font:500 11px/1.4 var(--mono);max-width:240px;margin-top:4px}
-.rank-volume{margin-top:auto;font-size:12px}
+.rank-volume{margin-top:auto;padding-top:12px;border-top:1px solid currentColor;width:100%;font-size:12px}
 .wrapped-copy p{font-size:clamp(14px,1.7vw,18px);line-height:1.45;max-width:850px;margin-top:18px}
 .activity-calendar{pointer-events:auto;cursor:default;max-width:100%}
 .activity-calendar .calendar-caption{font:700 11px/1.5 var(--mono);margin:8px 0}
