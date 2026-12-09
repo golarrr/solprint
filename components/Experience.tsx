@@ -1,23 +1,60 @@
 'use client';
-import { useEffect, useState } from 'react';
+
+import { useState } from 'react';
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import { isSolanaAddress } from '../lib/address.mjs';
 
-const chapters = [
-  { eyebrow: '01 / THE HOOK', title: 'A little curiosity goes a long way.', body: 'Every swap leaves a trace. Together, they tell a story that is yours to explore.', stat: 'YOUR STORY STARTS HERE', color: 'purple' },
-  { eyebrow: '02 / THE PATTERN', title: 'You were out there exploring.', body: 'Our fictional demo wallet interacted with 12 distinct tokens across 34 observed swaps.', stat: '12 TOKENS  /  34 SWAPS', color: 'mint' },
-  { eyebrow: '03 / THE RHYTHM', title: 'After hours looks good on you.', body: 'In this example, the busiest trading hour was 21:00 UTC, with 8 swaps.', stat: '21:00 UTC  /  8 SWAPS', color: 'coral' },
-  { eyebrow: '04 / THE IDENTITY', title: 'Meet the Pathfinder.', body: 'A fictional profile for this demo. Real archetypes will require verified data and published thresholds.', stat: 'DEMO TRADING DNA', color: 'yellow' },
-];
-function Fingerprint() { return <svg className="fingerprint" viewBox="0 0 400 400" role="img" aria-label="Illustrative orbital fingerprint">{Array.from({length: 23}, (_, i) => <ellipse key={i} cx="200" cy="200" rx={24+i*7} ry={12+i*3.4} transform={`rotate(${i*13} 200 200)`} fill="none" stroke={i%3===0?'#14f195':'#9945ff'} strokeWidth="1.3" opacity={0.4+i/45}/>) }<circle cx="200" cy="200" r="5" fill="#e6ff00"/></svg>; }
 export default function Experience() {
-  const [address,setAddress]=useState(''); const [error,setError]=useState(''); const [story,setStory]=useState(false); const [chapter,setChapter]=useState(0);
-  useEffect(() => { if (!story) return; const onKey=(e: KeyboardEvent) => { if(e.key==='Escape') setStory(false); if(e.key==='ArrowRight') setChapter(n=>Math.min(n+1,chapters.length-1)); if(e.key==='ArrowLeft') setChapter(n=>Math.max(n-1,0)); }; window.addEventListener('keydown',onKey); return ()=>window.removeEventListener('keydown',onKey); },[story]);
-  function lookup(e: React.FormEvent) { e.preventDefault(); if(!isSolanaAddress(address.trim())) {setError('Enter a valid 32-byte Solana public address.'); return;} setError('Live wallet lookup is not available yet. Explore the clearly labeled demo below.'); }
-  const current=chapters[chapter];
-  return <><header className="header"><a className="logo" href="#top" aria-label="SOLPRINT home"><span className="logo-icon">✳</span> SOLPRINT<span className="dot">.</span></a><nav><a href="#how">THE EXPERIENCE</a><a href="#method">METHODOLOGY</a></nav><a className="header-link" href="#start">GET STARTED <span>↗</span></a></header>
-  <main id="top"><section className="hero"><div className="hero-copy"><div className="eyebrow"><span className="status-dot"/> THE ON-CHAIN IDENTITY PROJECT <span className="slash">/</span> SOLANA</div><h1>Every wallet<br/>has a <em>story.</em></h1><p className="hero-description">Discover the trader behind the wallet. Your moves, your patterns, your corner of the Solana universe.</p><form id="start" onSubmit={lookup} noValidate><label htmlFor="wallet">YOUR SOLANA ADDRESS</label><div className="input-wrap"><span className="input-icon">⌁</span><input id="wallet" value={address} onChange={e=>{setAddress(e.target.value);setError('');}} placeholder="Paste a public wallet address" autoComplete="off"/><button type="submit">Discover <span>↗</span></button></div>{error && <p className="form-error" role="status">{error}</p>}</form><div className="under-form"><span><span className="tiny-lock">✳</span> NO CONNECT. NO SIGNATURE. JUST YOUR STORY.</span><button className="demo-link" onClick={()=>{setChapter(0);setStory(true);}}>TRY THE DEMO <span>↗</span></button></div></div><div className="hero-art"><div className="art-top"><span>YOUR WALLET IS ONE OF ONE</span><span>FIG. 001</span></div><Fingerprint/><div className="art-center">YOUR<br/><strong>PRINT</strong><span>✳</span></div><div className="art-bottom"><span>AN IDENTITY<br/>IN MOTION</span><span>◎ SOLANA<br/>ECOSYSTEM</span></div><div className="art-stamp">MADE OF<br/>YOUR MOVES <b>✳</b></div></div></section>
-  <div className="ticker" aria-hidden="true"><div>YOUR WALLET <span>✳</span> YOUR PATTERNS <span>✳</span> YOUR UNIVERSE <span>✳</span> YOUR WALLET <span>✳</span> YOUR PATTERNS <span>✳</span> YOUR UNIVERSE <span>✳</span></div></div>
-  <section className="features" id="how"><div className="section-head"><div><div className="eyebrow">THE EXPERIENCE <span className="slash">/</span> 01—03</div><h2>More than a<br/><em>wallet recap.</em></h2></div><p>From the big picture to the tiny details. Get to know your on-chain story from every angle.</p></div><div className="feature-grid"><article className="feature"><div className="feature-number">01 <span>↗</span></div><div className="feature-visual recap-visual"><span>THE STORY<br/>SO FAR.</span><i>✳</i><small>YOUR WALLET, REMIXED.</small></div><h3>The Recap</h3><p>Your on-chain moments, turned into a story worth telling.</p><span className="feature-tag">THE HIGHLIGHT REEL</span></article><article className="feature"><div className="feature-number">02 <span>↗</span></div><div className="feature-visual dna-visual"><Fingerprint/><span>ONE WALLET.<br/>ONE OF ONE.</span></div><h3>Trading DNA</h3><p>A visual identity shaped by the patterns in your activity.</p><span className="feature-tag">THE YOU IN YOUR TRADES</span></article><article className="feature"><div className="feature-number">03 <span>↗</span></div><div className="feature-visual universe-visual"><div className="orbits">✳<i/><i/><i/></div><span>EXPLORE<br/>THE EDGES.</span></div><h3>Long Tail Universe</h3><p>See the tokens you explored beyond the usual suspects.</p><span className="feature-tag">YOUR TOKEN GALAXY</span></article></div></section>
-  <section className="method" id="method"><div><div className="eyebrow">THE FINE PRINT <span className="slash">/</span> ALWAYS OPEN</div><h2>Good stories<br/><em>show their work.</em></h2></div><div><p>SOLPRINT is being built around transparent, evidence-backed analytics. When data is incomplete, we’ll say so. The preview above uses fictional data; live wallet analysis is not yet available.</p><p>Market and wallet data integration with CoinGecko and Solana verification is planned. Historical analytics are not investment advice.</p><a href="https://www.coingecko.com/" target="_blank" rel="noreferrer">COINGECKO ↗</a></div></section></main><footer><a className="logo" href="#top"><span className="logo-icon">✳</span> SOLPRINT<span className="dot">.</span></a><span>EVERY WALLET HAS A STORY.</span><span>INDEPENDENTLY BUILT FOR THE SOLANA COMMUNITY.</span></footer>
-  {story && <div className={`story ${current.color}`} role="dialog" aria-modal="true" aria-label="Fictional demo story"><div className="story-top"><span>SOLPRINT<span className="dot">.</span> / FICTIONAL DEMO</span><button onClick={()=>setStory(false)} aria-label="Close demo">✕</button></div><div className="progress" aria-label={`Chapter ${chapter+1} of ${chapters.length}`}>{chapters.map((_,i)=><span className={i<=chapter?'active':''} key={i}/>)}</div><div className="story-content"><span className="story-eyebrow">{current.eyebrow}</span><h2>{current.title}</h2><p>{current.body}</p><div className="story-stat">{current.stat}</div></div><div className="story-bottom"><span>EXAMPLE DATA · NOT A REAL WALLET</span><div><button onClick={()=>setChapter(n=>Math.max(0,n-1))} disabled={chapter===0} aria-label="Previous chapter">←</button><button onClick={()=>chapter===chapters.length-1?setStory(false):setChapter(n=>n+1)} aria-label={chapter===chapters.length-1?'Finish demo':'Next chapter'}>→</button></div></div></div>}</>;
+  const router = useRouter();
+  const [address, setAddress] = useState('');
+  const [error, setError] = useState('');
+
+  function lookup(event: React.FormEvent) {
+    event.preventDefault();
+    if (!isSolanaAddress(address.trim())) {
+      setError('Enter a valid 32-byte Solana public address.');
+      return;
+    }
+    router.push(`/wallet/${encodeURIComponent(address.trim())}`);
+  }
+
+  return <>
+    <header className="header" id="top">
+      <a className="logo" href="#top" aria-label="SOLPRINT home"><Image src="/brand/lockup-ink.svg" alt="SOLPRINT" width={550} height={110} priority /></a>
+      <nav aria-label="Main navigation"><a href="#coverage">What you get</a><a href="#method">Data & limitations</a></nav>
+      <a className="header-link" href="#start">Look up a wallet <span aria-hidden="true">↗</span></a>
+    </header>
+    <main>
+      <section className="hero" aria-labelledby="hero-title">
+        <div className="hero-copy">
+          <div className="eyebrow"><span className="registration-dot" /> SOLPRINT <span className="slash">/</span> SOLANA MAINNET</div>
+          <h1 id="hero-title">See what&apos;s<br /><span>on record.</span></h1>
+          <p className="hero-description">Look up a public Solana address. See current balances, available CoinGecko prices, and request observed trade records by week, month or year — without connecting a wallet.</p>
+          <form id="start" onSubmit={lookup} noValidate>
+            <label htmlFor="wallet">Public Solana address</label>
+            <div className="input-wrap"><input id="wallet" value={address} onChange={event => { setAddress(event.target.value); setError(''); }} placeholder="Paste a public address" autoComplete="off" spellCheck={false} aria-invalid={!!error} aria-describedby={error ? 'wallet-error' : undefined} /><button type="submit">Look up <span aria-hidden="true">↗</span></button></div>
+            {error && <p className="form-error" id="wallet-error" role="alert">{error}</p>}
+          </form>
+          <p className="under-form">Read-only lookup · No wallet connection or signature required</p>
+        </div>
+        <div className="hero-art" aria-hidden="true">
+          <div className="art-head"><span>THE WALLET PRESS</span><span>PUBLIC RECORD / SOL</span></div>
+          <div className="art-mark"><Image src="/brand/approved-square.svg" alt="" width={420} height={420} /></div>
+          <div className="art-foot"><span>AN ADDRESS IS ENOUGH TO START.</span><span>NO SIGN-IN NEEDED ↗</span></div>
+        </div>
+      </section>
+      <div className="ticker" aria-hidden="true"><div>PUBLIC ADDRESS <span>✳</span> TOKEN HOLDINGS <span>✳</span> COINGECKO PRICES <span>✳</span> RECENT SIGNATURES <span>✳</span> PUBLIC ADDRESS <span>✳</span> TOKEN HOLDINGS <span>✳</span></div></div>
+      <section className="coverage" id="coverage">
+        <div className="section-head"><div><div className="eyebrow">THE LIVE LOOKUP <span className="slash">/</span> WHAT IT RETURNS</div><h2>Only what<br /><em>we can show.</em></h2></div><p>Current holdings and prices, recent address activity, and on-demand CoinGecko trade records with explicit coverage.</p></div>
+        <div className="coverage-grid">
+          <article className="coverage-card"><span className="coverage-number">01 / ACCOUNT</span><h3>Native SOL balance.</h3><p>The address&apos;s current finalized native SOL balance, with the RPC slot shown alongside it.</p><span className="coverage-source">SOURCE / SOLANA RPC</span></article>
+          <article className="coverage-card"><span className="coverage-number">02 / HOLDINGS</span><h3>Token accounts.</h3><p>Nonzero SPL token balances by mint from Solana RPC, with CoinGecko on-chain USD prices where available. Unpriced tokens stay visible.</p><span className="coverage-source">SOURCE / SOLANA RPC + COINGECKO</span></article>
+          <article className="coverage-card"><span className="coverage-number">03 / PERIODS</span><h3>Dated trade records.</h3><p>Request the last seven UTC days, month-to-date or year-to-date. See observed activity with pagination limits stated — not an invented lifetime total.</p><span className="coverage-source">SOURCE / COINGECKO PRO · SOLANA RPC FOR RECENT SIGNATURES</span></article>
+        </div>
+      </section>
+      <section className="method" id="method"><div><div className="eyebrow">THE FINE PRINT <span className="slash">/</span> BEFORE YOU LOOK</div><h2>What this<br /><em>isn&apos;t.</em></h2></div><div><p>CoinGecko indexed trade records are not a complete Solana transaction ledger or necessarily one record per economic swap. Window and page caps are shown. We do not calculate PnL, fees or wallet ownership. A transaction referencing an address does not prove that address signed it.</p><p>Prices are current estimates, not historical valuations. RPC and price services can be unavailable or rate-limited; the site shows unavailable data rather than substituting sample figures. This is not investment advice.</p><a href="https://www.coingecko.com/" target="_blank" rel="noreferrer">Market data by CoinGecko ↗</a></div></section>
+    </main>
+    <footer><a className="logo" href="#top" aria-label="SOLPRINT home"><Image src="/brand/lockup-reverse.svg" alt="SOLPRINT" width={550} height={110} /></a><span>PUBLIC RECORDS, CLEAR LIMITS.</span><span>INDEPENDENT PROJECT · NOT AFFILIATED WITH SOLANA OR COINGECKO.</span></footer>
+  </>;
 }
