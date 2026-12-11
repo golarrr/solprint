@@ -10,6 +10,10 @@ test('week, month and year use explicit UTC boundaries', () => {
   assert.throws(()=>tradePeriod('all',now),/Invalid reporting period/);
 });
 
+test('30-day period contains only complete UTC days across a year boundary', () => {
+  assert.deepEqual(tradePeriod('30days',new Date('2027-01-10T18:10:00Z')),{start:'2026-12-11T00:00:00.000Z',end:'2027-01-09T23:59:59.999Z'});
+});
+
 test('year range splits into contiguous windows shorter than 30 days', () => {
   const {start,end} = tradePeriod('year',new Date('2026-12-09T18:10:00Z'));
   const windows = tradeWindows(start,end);
@@ -31,7 +35,7 @@ test('deduplicates trade IDs without mistaking multiple pool legs for unique tra
   assert.equal(result.transactions,1);
   assert.equal(result.distinctMintsInTradeLegs,3);
   assert.equal(result.activeDaysUtc,1);
-  assert.deepEqual(result.busiestHourUtc,{hour:21,records:2});
+  assert.deepEqual(result.busiestHourUtc,{hour:21,transactions:1});
 });
 
 test('ranks non-quote mints and verified pool venues by distinct signatures', () => {
@@ -76,4 +80,15 @@ test('calendar counts signatures once per UTC date even with multi-hop pool legs
     {date:'2026-12-08',transactions:1},
     {date:'2026-12-09',transactions:1},
   ]);
+});
+
+test('busiest hour counts signatures rather than pool legs and breaks ties by earliest UTC hour', () => {
+  const base={fromMint:'mint-a',toMint:'mint-b'};
+  const result=summarizeTrades([
+    {...base,id:'a',signature:'sig-a',timestamp:'2026-12-08T20:00:00Z'},
+    {...base,id:'b',signature:'sig-a',timestamp:'2026-12-08T20:01:00Z'},
+    {...base,id:'c',signature:'sig-b',timestamp:'2026-12-08T08:00:00Z'},
+    {...base,id:'d',signature:'sig-c',timestamp:'2026-12-08T08:01:00Z'},
+  ],'2026-12-08T00:00:00Z','2026-12-09T00:00:00Z');
+  assert.deepEqual(result.busiestHourUtc,{hour:8,transactions:2});
 });

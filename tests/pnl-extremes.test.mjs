@@ -1,0 +1,3 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {pnlExtremes} from '../lib/pnl-extremes.mjs';
+test('finds gains and losses without confusing missing or rounded results',()=>{const r=pnlExtremes([{mint:'a',name:null,realized:'-1.001'},{mint:'b',name:null,realized:'-1.002'},{mint:'c',name:null,realized:'3.123'},{mint:'d',name:null,realized:null}]);assert.equal(r.loss.mint,'b');assert.equal(r.profit.mint,'c');});
+test('does not fabricate profit or loss from zero or missing values',()=>{assert.deepEqual(pnlExtremes([{mint:'a',name:null,realized:'0'},{mint:'b',name:null,realized:null}]),{loss:null,profit:null});});

@@ -33,6 +33,6 @@ export default function ActivityCalendar({start,end,activity,onInteract}:{
       </div>
     </div>
     <p className="calendar-detail" role="status">{detail}</p>
-    <p className="calendar-note">Blank dates mean no indexed trade records were returned, not proof of inactivity. Partial retrieval can undercount dates.</p>
+    <p className="calendar-note">Blank dates mean no indexed trades found; activity may be missing.</p>
   </div>;
 }

@@ -37,12 +37,16 @@ export default function HeroImprint() {
     const lines = element.querySelectorAll('.imprint-trace');
     const scan = element.querySelector('.imprint-scan');
     const seal = element.querySelector('.imprint-seal');
+    const rings = element.querySelectorAll('.imprint-ring');
+    const sparks = element.querySelectorAll('.imprint-spark');
     if (!scan || !seal) return;
 
     active.current = createTimeline({ defaults: { ease: 'outExpo' } })
       .add(lines, { strokeDashoffset: [1, 0], opacity: [0.25, 1], duration: 850, delay: stagger(24) }, 0)
       .add(scan, { translateY: ['-135px', '230px'], opacity: [0, 1, 0], duration: 750, ease: 'inOutSine' }, 0)
-      .add(seal, { scale: [1.16, 1], rotate: [-15, -9], opacity: [0.5, 1], duration: 650 }, 270);
+      .add(rings, { scale: [0.35, 1], opacity: [0, 0.8], rotate: [-35, 0], duration: 1100, delay: stagger(110) }, 100)
+      .add(sparks, { scale: [0, 1], opacity: [0, 1], duration: 600, delay: stagger(75, {from:'center'}) }, 350)
+      .add(seal, { scale: [0.65, 1.08, 1], rotate: [-25, -6, -9], opacity: [0, 1], duration: 1100, ease:'outExpo' }, 200);
   }, []);
 
   useEffect(() => {
@@ -51,7 +55,7 @@ export default function HeroImprint() {
     const stop = () => {
       active.current?.cancel();
       active.current = null;
-      root.current?.querySelectorAll<SVGPathElement | HTMLElement>('.imprint-trace, .imprint-scan, .imprint-seal')
+      root.current?.querySelectorAll<SVGPathElement | HTMLElement>('.imprint-trace, .imprint-scan, .imprint-seal, .imprint-ring, .imprint-spark')
         .forEach(node => node.removeAttribute('style'));
     };
     const onVisibility = () => {
@@ -66,10 +70,23 @@ export default function HeroImprint() {
     };
   }, [replay]);
 
+  useEffect(() => {
+    const element=root.current;
+    if (!element) return;
+    let visible=false;
+    const update=()=>{element.dataset.ambient=visible && !document.hidden ? 'running' : 'paused';};
+    const observer=new IntersectionObserver(entries=>{visible=entries[0]?.isIntersecting ?? false;update();},{threshold:.1});
+    observer.observe(element);
+    document.addEventListener('visibilitychange',update);
+    return ()=>{observer.disconnect();document.removeEventListener('visibilitychange',update);};
+  },[]);
+
   return (
-    <div className="hero-art" ref={root}>
-      <div className="art-head"><span>THE PUBLIC RECORD</span><span>SOL / 001</span></div>
-      <div className="art-mark" aria-hidden="true">
+    <div className="hero-art" ref={root} aria-hidden="true" onPointerEnter={event=>{if (event.pointerType === 'mouse' && window.matchMedia('(hover: hover)').matches) replay();}}>
+      <div className="imprint-dust">{Array.from({length:12},(_,index)=><i key={index}/>)}</div>
+      <div className="art-mark">
+        <span className="imprint-ring imprint-ring-one" /><span className="imprint-ring imprint-ring-two" />
+        <span className="imprint-spark spark-one" /><span className="imprint-spark spark-two" /><span className="imprint-spark spark-three" /><span className="imprint-spark spark-four" />
         <svg className="imprint-lines" viewBox="0 0 600 390" preserveAspectRatio="xMidYMid meet">
           <path className="imprint-guide" d="M38 92 H562 M38 296 H562" />
           {traces.map((path, index) => <path className="imprint-trace" d={path} pathLength="1" key={index} />)}
@@ -77,12 +94,6 @@ export default function HeroImprint() {
         </svg>
         <span className="imprint-scan" />
         <span className="imprint-seal"><Image src="/brand/approved-square.svg" alt="" width={420} height={420} /></span>
-        <span className="imprint-coordinate imprint-coordinate-left">READ / 00:00</span>
-        <span className="imprint-coordinate imprint-coordinate-right">NO SIGNATURE</span>
-      </div>
-      <div className="art-foot">
-        <span>NOT A WALLET CONNECTION</span>
-        <button type="button" className="imprint-replay" onClick={replay} aria-label="Replay imprint animation">REPRINT <span aria-hidden="true">↗</span></button>
       </div>
     </div>
   );

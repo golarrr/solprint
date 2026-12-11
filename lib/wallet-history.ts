@@ -1,6 +1,9 @@
 import 'server-only';
 import {tradePeriod,tradeWindows,summarizeTrades,type TradePeriod} from './trade-period.mjs';
 import {tokenMetadataFor,type TokenMetadata} from './token-metadata';
+import {walletPnl,type WalletPnl} from './wallet-pnl';
+import {walletLegends,type Legends} from './wallet-legends.mjs';
+import {recapInsights,type RecapInsights} from './recap-insights.mjs';
 
 export type TradeHistory = {
   period: TradePeriod;
@@ -11,7 +14,7 @@ export type TradeHistory = {
   transactions: number;
   activeDaysUtc: number;
   distinctMintsInTradeLegs: number;
-  busiestHourUtc: {hour:number;records:number} | null;
+  busiestHourUtc: {hour:number;transactions:number} | null;
   recent: {id:string;signature:string;timestamp:string;fromMint:string;toMint:string;dex?:string|null;volumeUsd?:string|null}[];
   dailyActivity:{date:string;transactions:number}[];
   topTraded:{mint:string;transactions:number;volumeUsd:string|null;pricedRecords:number;records:number}[];
@@ -19,6 +22,12 @@ export type TradeHistory = {
   topSent:{mint:string;transactions:number;volumeUsd:string|null;pricedRecords:number;records:number}[];
   topVenues:{dex:string;transactions:number;volumeUsd:string|null;pricedRecords:number;records:number}[];
   tokenMetadata:Record<string,TokenMetadata>;
+  pnl:WalletPnl;
+  legends:Legends;
+  insights:RecapInsights;
+  memeActivity:{classified:number;unknown:number;checked:number;eligible:number};
+  observedStart:string|null; observedEnd:string|null;
+  windowIssues:{from:string;to:string;status:string}[];
   coverage: {
     windowsRequested:number;
     windowsExhausted:number;
@@ -80,6 +89,7 @@ async function load(address:string,period:TradePeriod):Promise<TradeHistory> {
   let windowsCapped = 0;
   let windowsFailed = 0;
   const all:Trade[] = [];
+  const windowIssues:{from:string;to:string;status:string}[] = [];
   let nextIndex = 0;
   async function worker() {
     while (nextIndex < windows.length) {
@@ -95,10 +105,11 @@ async function load(address:string,period:TradePeriod):Promise<TradeHistory> {
           if (cursor === null) {windowsExhausted++;break;}
           if (seenCursors.has(cursor)) throw new Error('Repeated CoinGecko cursor.');
           seenCursors.add(cursor);
-          if (index === MAX_PAGES_PER_WINDOW-1) windowsCapped++;
+          if (index === MAX_PAGES_PER_WINDOW-1) {windowsCapped++;windowIssues.push({...window,status:'capped'});}
         }
       } catch {
         windowsFailed++;
+        windowIssues.push({...window,status:'failed'});
       }
     }
   }
@@ -106,10 +117,16 @@ async function load(address:string,period:TradePeriod):Promise<TradeHistory> {
   if (windowsFailed === windows.length) throw new Error('All CoinGecko trade windows failed.');
   const summary = summarizeTrades(all,start,end);
   const featuredMints = [...new Set([...summary.topTraded,...summary.topReceived,...summary.topSent].map(item=>item.mint))].slice(0,7);
-  const tokenMetadata = await tokenMetadataFor(featuredMints);
+  const eligible = [...new Set(all.filter(t=>Date.parse(t.timestamp)>=Date.parse(start) && Date.parse(t.timestamp)<=Date.parse(end)).flatMap(t=>[t.fromMint,t.toMint]))].filter(m=>m!=='So11111111111111111111111111111111111111112' && m!=='EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v').sort();
+  const checkedMints = [...new Set([...featuredMints,...eligible])].slice(0,40);
+  const [tokenMetadata,pnl] = await Promise.all([tokenMetadataFor(checkedMints),walletPnl(address,featuredMints)]);
+  const insights=recapInsights(all,tokenMetadata,{start,end});
   return {
     period,requestedStart:start,requestedEnd:end,asOf:new Date().toISOString(),
-    ...summary,tokenMetadata,
+    ...summary,tokenMetadata,pnl,windowIssues,insights,legends:walletLegends(all,{start,end,partial:Boolean(windowsCapped || windowsFailed),insights}),
+    observedStart:all.length ? all.map(t=>t.timestamp).sort()[0] : null,
+    observedEnd:all.length ? all.map(t=>t.timestamp).sort().at(-1)! : null,
+    memeActivity:{classified:checkedMints.filter(m=>tokenMetadata[m]?.category==='meme').length,unknown:checkedMints.filter(m=>tokenMetadata[m]?.category==='unknown').length,checked:checkedMints.length,eligible:eligible.length},
     coverage:{windowsRequested:windows.length,windowsExhausted,windowsCapped,windowsFailed,requests,
       retrieval:windowsCapped || windowsFailed ? 'partial' : 'exhausted',providerHistory:'unknown'},
   };

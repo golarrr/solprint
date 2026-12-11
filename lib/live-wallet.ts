@@ -8,7 +8,7 @@ export type WalletOverview = {
   solPriceUsd: number | null; priceUpdatedAt: string | null;
   activity: { signature: string; blockTime: number | null; failed: boolean }[];
   activityLimit: number; priceIssue: string | null;
-  tokens: {mint: string; amountRaw: string; decimals: number; priceUsd: string | null; name: string | null; symbol:string|null; coinId:string|null}[];
+  tokens: {mint: string; amountRaw: string; decimals: number; priceUsd: string | null; name: string | null; symbol:string|null; coinId:string|null; imageUrl:string|null}[];
   tokenCount: number; tokenLimit: number; pricedTokenLimit: number; tokenIssue: string | null;
   rpcFallbackUsed: boolean;
 };
@@ -99,7 +99,7 @@ async function tokenHoldings(address:string,onFallback:()=>void):Promise<{tokens
     const metadata = await tokenMetadataFor(topMints);
     return {
       tokens:tokens.map(token=>({...token,name:metadata[token.mint]?.name ?? null,symbol:metadata[token.mint]?.symbol ?? null,
-        coinId:metadata[token.mint]?.listing === 'verified' ? metadata[token.mint].coinId : null})),
+        coinId:metadata[token.mint]?.listing === 'verified' ? metadata[token.mint].coinId : null,imageUrl:metadata[token.mint]?.imageUrl ?? null})),
       tokenCount:nonzero.length,
       tokenIssue:issue,
     };
