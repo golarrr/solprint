@@ -1,4 +1,5 @@
 'use client';
+import {tokenLabel} from '../lib/token-label';
 
 import {useEffect,useRef,useState} from 'react';
 import type {TradeHistory} from '../lib/wallet-history';
@@ -18,7 +19,7 @@ function loadImage(url:string,crossOrigin = false):Promise<HTMLImageElement|null
 
 export default function ShareCard({data}:{data:TradeHistory}) {
   const [format,setFormat] = useState<Format>('square');
-  const [design,setDesign] = useState<'badge'|'activity'|'summary'>('badge');
+  const [design,setDesign] = useState<'badge'|'activity'|'summary'>('summary');
   const [showStats,setShowStats] = useState(true);
   const [ready,setReady] = useState(false);
   const [error,setError] = useState('');
@@ -52,7 +53,7 @@ export default function ShareCard({data}:{data:TradeHistory}) {
         if (!activity && showStats && top && images[0]) {ctx.save();ctx.beginPath();ctx.arc(center,badgeY,radius-18,0,Math.PI*2);ctx.clip();ctx.drawImage(images[0],center-radius+18,badgeY-radius+18,(radius-18)*2,(radius-18)*2);ctx.restore();}
         else {ctx.fillStyle='#101019';ctx.font=`900 ${radius*.55}px sans-serif`;ctx.fillText(showStats && activity ? data.activeDaysUtc.toLocaleString('en-US') : showStats && top ? (meta?.symbol || '?').slice(0,3).toUpperCase() : 'S',center,badgeY+radius*.19,radius*1.7);}
         ctx.fillStyle='#14f195';ctx.font='bold 25px monospace';ctx.fillText(showStats ? activity ? 'OBSERVED ACTIVITY' : top ? 'MOST SEEN TOKEN' : 'YOUR ON-CHAIN RECAP' : 'YOUR ON-CHAIN RECAP',center,badgeY+radius+95);
-        ctx.fillStyle='#fafafa';ctx.font='900 65px sans-serif';ctx.fillText(showStats && activity ? 'ACTIVE DAYS' : showStats && top ? (meta?.name || meta?.symbol || `${top.mint.slice(0,8)}…`).toUpperCase() : 'YOUR STORY',center,badgeY+radius+165,900);
+        ctx.fillStyle='#fafafa';ctx.font='900 65px sans-serif';ctx.fillText(showStats && activity ? 'ACTIVE DAYS' : showStats && top ? (tokenLabel(meta?.name,meta?.symbol,top.mint)).toUpperCase() : 'YOUR STORY',center,badgeY+radius+165,900);
         ctx.fillStyle='#d0cdd7';ctx.font='30px sans-serif';ctx.fillText(showStats && activity ? 'Days with observed pool trades · UTC' : showStats && top ? `${top.transactions.toLocaleString('en-US')} observed trade transactions` : showStats ? 'No token records returned' : 'Stats and token names hidden',center,badgeY+radius+215,900);
         ctx.font='22px sans-serif';ctx.fillText(showStats && activity ? 'Missing records may change this count' : showStats && top ? 'May include intermediary tokens in multi-hop trades' : 'Read-only Solana recap',center,badgeY+radius+255,900);
         const date=(value:string)=>new Date(value).toISOString().slice(0,10);
@@ -84,7 +85,7 @@ export default function ShareCard({data}:{data:TradeHistory}) {
           const cx=155,cy=y+(rowHeight-12)/2,r=34;ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.clip();
           if (images[index]) ctx.drawImage(images[index]!,cx-r,cy-r,r*2,r*2);
           else {ctx.fillStyle=index===0?'#101019':'#14f195';ctx.fillRect(cx-r,cy-r,r*2,r*2);ctx.fillStyle=index===0?'#d9ff68':'#101019';ctx.font='bold 20px sans-serif';ctx.textAlign='center';ctx.fillText((meta?.symbol || '?').slice(0,2).toUpperCase(),cx,cy+7);ctx.textAlign='left';}
-          ctx.restore();ctx.fillStyle=ink;ctx.font='bold 33px sans-serif';ctx.fillText(meta?.name || meta?.symbol || `${token.mint.slice(0,8)}…`,210,y+rowHeight/2-3,470);
+          ctx.restore();ctx.fillStyle=ink;ctx.font='bold 33px sans-serif';ctx.fillText(tokenLabel(meta?.name,meta?.symbol,token.mint),210,y+rowHeight/2-3,470);
           ctx.font='22px sans-serif';ctx.fillText(`${token.transactions.toLocaleString('en-US')} observed transactions`,210,y+rowHeight/2+29,600);
         });
       } else {ctx.fillStyle='#fafafa';ctx.font='bold 36px sans-serif';ctx.fillText('YOUR ON-CHAIN RECAP',margin,top+65);ctx.fillStyle='#bbb8c4';ctx.font='25px sans-serif';ctx.fillText('Stats and token names hidden.',margin,top+110);}

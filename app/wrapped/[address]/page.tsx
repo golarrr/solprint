@@ -4,8 +4,9 @@ import WrappedView from '../../../components/WrappedView';
 import RecapAudio from '../../../components/RecapAudio';
 import './wrapped.css';
 
-export default async function WrappedPage({params}:{params:Promise<{address:string}>}) {
+export default async function WrappedPage({params,searchParams}:{params:Promise<{address:string}>;searchParams:Promise<{saved?:string}>}) {
   const {address} = await params;
   if (!isSolanaAddress(address)) notFound();
-  return <><RecapAudio/><WrappedView address={address} period="oneyear"/></>;
+  const {saved}=await searchParams;
+  return <><RecapAudio/><WrappedView address={address} period="oneyear" replay={saved==='1'}/></>;
 }

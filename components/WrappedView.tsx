@@ -1,11 +1,12 @@
 'use client';
+import {tokenLabel} from '../lib/token-label';
 
 import {useCallback,useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import TokenAvatar from './TokenAvatar';
 import {useRouter} from 'next/navigation';
-import {animate,createScope,createTimeline,stagger} from 'animejs';
+import {gsap} from 'gsap';
 import type {TradeHistory} from '../lib/wallet-history';
 import type {TradePeriod} from '../lib/trade-period.mjs';
 import ActivityCalendar from './ActivityCalendar';
@@ -15,23 +16,21 @@ import DownloadChapter from './DownloadChapter';
 import PersonalityBadges from './PersonalityBadges';
 import LegendReveal from './LegendReveal';
 import ReceiptDownload from './ReceiptDownload';
+import RecapAtmosphere from './RecapAtmosphere';
+import WalletSnapshot from './WalletSnapshot';
+import {readLastRecap,saveLastRecap} from '../lib/last-recap';
+import type {WalletOverview} from '../lib/live-wallet';
 
 const names:Record<TradePeriod,string> = {week:'Last 7 UTC days','30days':'Last 30 complete UTC days',month:'Month to date',year:'Year to date',oneyear:'Last year (UTC)'};
-const colors = ['guava','acid','violet','paper','paper','acid','violet','guava','ink'];
+const colors = ['guava','acid','violet','paper','paper','acid','violet','ink'];
 const FINAL = colors.length-1;
 
-function displayUsd(value:string|null|undefined) {
-  if (value == null) return 'Unavailable';
-  const number=Number(value);
-  if (!Number.isFinite(number) || Math.abs(number)>Number.MAX_SAFE_INTEGER) return 'Unavailable';
-  if (number!==0 && Math.abs(number)<0.01) return number<0 ? '>−$0.01' : '<$0.01';
-  return `${number<0?'−':''}$${Math.abs(number).toLocaleString('en-US',{maximumFractionDigits:2,minimumFractionDigits:2})}`;
-}
-
-export default function WrappedView({address,period}:{address:string;period:TradePeriod}) {
+export default function WrappedView({address,period,replay=false}:{address:string;period:TradePeriod;replay?:boolean}) {
   const router = useRouter();
   const [data,setData] = useState<TradeHistory|null>(null);
   const [error,setError] = useState('');
+  const [wallet,setWallet] = useState<WalletOverview|null>(null);
+  const [storageIssue,setStorageIssue] = useState(false);
   const [chapter,setChapter] = useState(0);
   const [reducedMotion,setReducedMotion] = useState(false);
   const touchStart = useRef<number|null>(null);
@@ -49,16 +48,16 @@ export default function WrappedView({address,period}:{address:string;period:Trad
   },[]);
 
   useEffect(() => {
+    if(replay) {const saved=readLastRecap();if(saved && saved.address===address){setData(saved.history);setWallet(saved.wallet);}else setError('The saved recap is unavailable on this device.');return;}
     const controller = new AbortController();
     fetch(`/api/wallet/${encodeURIComponent(address)}/history?period=${period}`,{signal:controller.signal})
-      .then(async response => {
-        const body = await response.json();
-        if (!response.ok) throw new Error(body.error || 'Recap unavailable.');
-        setData(body);
+      .then(async response => {const body = await response.json();if (!response.ok) throw new Error(body.error || 'Recap unavailable.');return body as TradeHistory;})
+      .then(history=>{if(controller.signal.aborted)return;setData(history);setStorageIssue(!saveLastRecap(address,history,null));
+        void fetch(`/api/wallet/${encodeURIComponent(address)}`,{signal:controller.signal}).then(async response=>{if(!response.ok)throw new Error();return response.json() as Promise<WalletOverview>;}).then(snapshot=>{if(controller.signal.aborted)return;setWallet(snapshot);setStorageIssue(!saveLastRecap(address,history,snapshot));}).catch(()=>{});
       })
       .catch(cause => {if (cause.name !== 'AbortError') setError(cause.message);});
     return () => controller.abort();
-  },[address,period]);
+  },[address,period,replay]);
 
   const go = useCallback((direction:number) => {
     setChapter(current => Math.min(FINAL,Math.max(0,current+direction)));
@@ -76,34 +75,51 @@ export default function WrappedView({address,period}:{address:string;period:Trad
   },[go,router,walletUrl]);
 
   useEffect(() => {
-    const root = stageRef.current;
-    if (!data || !root) return;
-    if (rankingRef.current) rankingRef.current.scrollLeft = 0;
-    if (reducedMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) return;
-    const scope = createScope({root}).add(() => {
-      const cards = root.querySelectorAll('.wrapped-ranking li');
-      const title = root.querySelector('.wrapped-copy h1');
-      const figure = root.querySelector('.wrapped-figure');
-      const art = root.querySelectorAll('.wrapped-art span');
-      const badge = root.querySelector('.recap-badge');
-      const days = root.querySelectorAll('.calendar-day');
-      const timeline = createTimeline({defaults:{ease:'outExpo'}});
-      if (title) timeline.add(title,{translateY:[20,0],opacity:[0,1],duration:450},0);
-      if (figure) timeline.add(figure,{translateY:[24,0],scale:[.94,1],opacity:[0,1],duration:600},120);
-      if (badge) timeline.add(badge,{translateY:[20,0],rotate:[-4,0],opacity:[0,1],duration:700},180);
-      if (days.length) timeline.add(days,{scale:[.7,1],opacity:[0,1],duration:350,delay:stagger(8,{grid:[7,Math.ceil(days.length/7)],from:'first'})},120);
-      timeline.add(art,{rotate:[-30,0],scale:[.8,1],opacity:[0,1],duration:850,delay:stagger(75)},0);
-      if (cards.length) {
-        animate(cards,{
-          translateY:[32,0],scale:[.94,1],
-          opacity:[0,1],
-          duration:600,
-          delay:stagger(75),
-          ease:'outExpo',
-        });
-      }
-    });
-    return () => scope.revert();
+    const root=stageRef.current;if(!data || !root)return;
+    if(rankingRef.current)rankingRef.current.scrollLeft=0;
+    if(reducedMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden)return;
+    const context=gsap.context(()=>{
+      const timeline=gsap.timeline({defaults:{ease:'power3.out'}});
+      const label=root.querySelector('.wrapped-label');const title=root.querySelector('.wrapped-copy h1');
+      const figure=root.querySelector('.wrapped-figure');const scene=root.querySelector('.scene-group');
+      const particles=root.querySelectorAll('.scene-particle');
+      if(label)timeline.from(label,{x:-30,opacity:0,duration:.55},0);
+      if(title)timeline.from(title,{y:54,opacity:0,rotation:-1.2,duration:.8,ease:'power4.out'},.08);
+      if(figure)timeline.from(figure,{y:42,opacity:0,scale:.92,transformOrigin:'left center',duration:.85,ease:'back.out(1.4)'},.28);
+      if(scene)timeline.from(scene,{y:55,opacity:0,rotation:chapter%2?9:-9,scale:.83,transformOrigin:'50% 50%',duration:1.15,ease:'back.out(1.25)'},.12);
+      const halo=root.querySelector('.scene-halo');const glints=root.querySelectorAll('.scene-glints path');
+      if(halo)timeline.from(halo,{scale:.72,rotation:-25,opacity:0,transformOrigin:'50% 50%',duration:1.5,ease:'power3.out'},.05);
+      if(glints.length)timeline.from(glints,{scale:0,rotation:-45,opacity:0,transformOrigin:'50% 50%',duration:.85,stagger:.16,ease:'back.out(1.6)'},.55);
+      if(particles.length)timeline.from(particles,{scale:0,opacity:0,transformOrigin:'50% 50%',duration:.65,stagger:{each:.025,from:'random'}},.32);
+      // Each illustration has its own visual grammar; all values remain decorative.
+      const find = (selector:string) => root.querySelectorAll(selector);
+      const trace=find('.scene-trace');
+      if(trace.length)timeline.fromTo(trace,{strokeDasharray:1,strokeDashoffset:1},{strokeDashoffset:0,duration:1.5,ease:'power2.inOut'},.22);
+      const deal=find('.scene-deal');
+      if(deal.length)timeline.from(deal,{x:index=>index===0?-120:120,y:80,rotation:index=>index===0?-25:25,opacity:0,duration:1,stagger:.14,ease:'back.out(1.5)'},.15);
+      const slices=find('.scene-slice');
+      if(slices.length)timeline.from(slices,{scale:.35,rotation:-80,opacity:0,transformOrigin:'50% 50%',duration:1.1,stagger:.16,ease:'back.out(1.5)'},.25);
+      const nodes=find('.scene-node');
+      if(nodes.length)timeline.from(nodes,{scale:0,opacity:0,transformOrigin:'50% 50%',duration:.7,stagger:.14,ease:'back.out(2)'},.3);
+      const squares=find('.scene-square');
+      if(squares.length)timeline.from(squares,{scale:0,opacity:0,transformOrigin:'50% 50%',duration:.5,stagger:{each:.035,from:'random'},ease:'back.out(2)'},.3);
+      const stamp=find('.scene-stamp, .scene-medal');
+      if(stamp.length)timeline.from(stamp,{scale:2,rotation:-25,opacity:0,transformOrigin:'50% 50%',duration:.65,stagger:.04,ease:'back.out(2)'},.6);
+      const cards=root.querySelectorAll('.wrapped-ranking li, .drift-grid article');
+      if(cards.length)timeline.from(cards,{y:90,rotation:index=>index%2?5:-5,opacity:0,scale:.9,duration:.8,stagger:.13,ease:'back.out(1.3)'},.32);
+      const days=root.querySelectorAll('.calendar-day');
+      if(days.length)timeline.from(days,{scale:.3,opacity:0,duration:.38,stagger:{each:.0015,from:'start'},ease:'back.out(1.5)'},.3);
+      const receipt=root.querySelector('.story-receipt');
+      if(receipt)timeline.from(receipt,{y:-100,rotation:-7,scaleY:.6,opacity:0,transformOrigin:'top center',duration:1.05,ease:'elastic.out(1,.65)'},.25);
+      const badges=root.querySelectorAll('.legend-tile');
+      if(badges.length)timeline.from(badges,{y:90,rotationY:80,opacity:0,scale:.7,duration:.8,stagger:.1,ease:'back.out(1.5)'},.18);
+      const panels=root.querySelectorAll('.recap-overview, .wallet-snapshot, .share-card');
+      if(panels.length)timeline.from(panels,{y:40,opacity:0,duration:.75,stagger:.14},.1);
+      const onVisibility=()=>{if(document.hidden)timeline.pause();else timeline.resume();};
+      document.addEventListener('visibilitychange',onVisibility);
+      return ()=>document.removeEventListener('visibilitychange',onVisibility);
+    },root);
+    return ()=>context.revert();
   },[data,chapter,reducedMotion]);
 
   useEffect(()=>{
@@ -132,11 +148,10 @@ export default function WrappedView({address,period}:{address:string;period:Trad
     {label:'THE HOOK',title:'Your wallet left a trail.',figure:data.transactions.toLocaleString(),unit:'observed trade signatures',body:'Signatures in CoinGecko indexed pool records; one signature may contain multiple pool legs. Some activity may be missing.'},
     {label:'TOP TOKENS',title:'The familiar faces.',figure:'',unit:'',body:'Ranked by distinct observed signatures. Routed trades can include intermediary tokens; wrapped SOL and USDC are excluded.',items:data.topTraded.map(item=>({id:item.mint,count:item.transactions,volumeUsd:item.volumeUsd,pricedRecords:item.pricedRecords,records:item.records,kind:'token'}))},
     {label:'TOKEN CATEGORIES',title:data.insights.unknown ? 'What we could classify.' : 'Your token mix.',figure:'',unit:'',body:`Distinct signatures touching currently classified mints. ${data.insights.unknown} of ${data.insights.eligible} observed mints remain unknown; a signature may appear in multiple categories.`,drift:true},
-    {label:'POOL VENUES',title:'Pools in the mix.',figure:'',unit:'',body:'DEX pool venues found in indexed records. A pool venue is not necessarily the app or aggregator used.',items:data.topVenues.map(item=>({id:item.dex,count:item.transactions,volumeUsd:item.volumeUsd,pricedRecords:item.pricedRecords,records:item.records,kind:'venue'}))},
+    {label:'FAVORITE DEX VENUES',title:'Your DEX circuit.',figure:'',unit:'',body:'DEX pool venues found in indexed records. A pool venue is not necessarily the app or aggregator used.',items:data.topVenues.map(item=>({id:item.dex,count:item.transactions,volumeUsd:item.volumeUsd,pricedRecords:item.pricedRecords,records:item.records,kind:'venue'}))},
     {label:'THE CALENDAR',title:'Days with a little activity.',figure:data.activeDaysUtc.toLocaleString(),unit:'UTC days with observed pool trades',body:'',calendar:true},
     {label:'THE COINGECKO RECEIPT',title:'The year, itemized.',figure:'',unit:'',body:'Observed pool records, not a complete wallet history. Routed legs can include intermediary mints.',receipt:true},
     {label:'ACHIEVEMENTS',title:'Your legends.',figure:'',unit:'',body:'',legend:true},
-    {label:'REALIZED PNL / THIS YEAR',title:'The highs and lows.',figure:'',unit:'',body:'Yearly realized PnL requires verified swaps, pre-year cost basis and transfers. Those inputs are not reconciled yet.',gains:true},
     {label:'YOUR EDITION',title:'Your story, in the making.',figure:'',unit:'',body:`CoinGecko trade records · ${range} · fetched ${new Date(data.asOf).toUTCString()}. Profit and loss is not available for this period.`},
   ];
   const slide = slides[chapter];
@@ -144,7 +159,7 @@ export default function WrappedView({address,period}:{address:string;period:Trad
   return <main className={`wrapped-player wrapped-${colors[chapter]} wrapped-chapter-${chapter}${chapter === FINAL ? ' wrapped-final' : ''}`}>
     <div className="wrapped-top">
       <Link href={walletUrl} aria-label="Exit recap and return to wallet">← Exit</Link>
-      <span>SOLPRINT / {names[period].toUpperCase()}</span>
+      <span>SOLPRINT / {replay ? 'SAVED RECAP' : names[period].toUpperCase()}</span>
       <span>YOU SET THE PACE</span>
     </div>
     <div className="wrapped-progress" aria-label={`Chapter ${chapter+1} of ${slides.length}`}>{slides.map((_,index)=><span key={index} className={index<=chapter ? 'filled' : ''}/>)}</div>
@@ -158,11 +173,7 @@ export default function WrappedView({address,period}:{address:string;period:Trad
       touchStart.current=null;
       if (Math.abs(delta)>50) {ignoreClick.current=true;window.setTimeout(()=>{ignoreClick.current=false;},500);go(delta<0 ? 1 : -1);}
     }}>
-      {chapter !== FINAL && <div className={`story-signal signal-${chapter}`} aria-hidden="true">
-        <div className="signal-orbit signal-orbit-a"/><div className="signal-orbit signal-orbit-b"/>
-        <div className="signal-core">{chapter === 1 && data.topTraded[0] ? <TokenAvatar imageUrl={data.tokenMetadata[data.topTraded[0].mint]?.imageUrl} label={data.tokenMetadata[data.topTraded[0].mint]?.symbol || '?'} size={150}/> : <svg className="signal-glyph" viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">{chapter === 3 ? <><circle cx="50" cy="50" r="33"/><path d="M50 29v22l16 10"/></> : chapter === 4 ? <><rect x="22" y="22" width="56" height="56" rx="8"/><path d="m35 50 10 10 20-22"/></> : <><path d="M18 70 39 49 53 63 81 30"/><path d="M62 30h19v19"/></>}</svg>}</div>
-        {Array.from({length:8},(_,index)=><i className={`signal-dot signal-dot-${index}`} key={index}/>)}
-      </div>}
+      {chapter !== FINAL && <RecapAtmosphere chapter={chapter}/>}
       <div className="wrapped-copy" aria-live="polite">
         {chapter !== FINAL && !slide.legend && <><span className="wrapped-label">{slide.label}</span><h1>{slide.title}</h1></>}
          {slide.figure && <div className="wrapped-figure">{slide.figure}<small>{slide.unit}</small></div>}
@@ -176,8 +187,8 @@ export default function WrappedView({address,period}:{address:string;period:Trad
              <span className="rank-index">{String(index+1).padStart(2,'0')}<span className="rank-type"> / {index === 0 && item.kind === 'token' ? 'MOST SEEN' : item.kind === 'venue' ? 'DEX POOL' : 'TOKEN'}</span></span>
              <TokenAvatar imageUrl={meta?.imageUrl} label={meta?.symbol || item.id} size={58} />
              <span className="rank-name">{meta?.coinId && meta.listing === 'verified'
-               ? <a href={`https://www.coingecko.com/en/coins/${meta.coinId}`} target="_blank" rel="noreferrer">{meta.name || meta.symbol || item.id.slice(0,8)} ↗</a>
-               : item.kind === 'venue' ? item.id.replaceAll('_',' ') : meta?.name || `${item.id.slice(0,8)}…`}
+               ? <a href={`https://www.coingecko.com/en/coins/${meta.coinId}`} target="_blank" rel="noreferrer">{meta.symbol || `${item.id.slice(0,8)}…`} ↗</a>
+               : item.kind === 'venue' ? item.id.replaceAll('_',' ') : meta?.symbol || `${item.id.slice(0,8)}…`}
                {item.kind === 'token' && <small>{meta?.category === 'meme' ? 'Meme · CoinGecko' : meta?.category === 'rwa' ? 'RWA · CoinGecko' : `${item.id.slice(0,8)}…${item.id.slice(-4)}`}</small>}
              </span>
              <strong>{item.count}<small>observed trade transactions</small></strong>
@@ -185,15 +196,16 @@ export default function WrappedView({address,period}:{address:string;period:Trad
          }) : <li>No classified meme mints or venue records are available for this view.</li>}</ol>}
           {slide.drift && <div className="recap-insight drift-grid">{(['meme','rwa'] as const).map(kind=><article key={kind}><span>{kind==='meme'?'MEMECOINS':'RWA'}</span><strong>{data.insights.categories[kind] ? data.insights.categories[kind].toLocaleString() : '—'}</strong><small>{data.insights.categories[kind] ? 'observed signatures · current classification' : 'No classified mints found in checked records'}</small></article>)}</div>}
           {slide.gains && <div className="recap-insight pnl-extremes yearly-extremes"><div><span>TOP GAIN THIS YEAR</span><strong>Not available</strong></div><div><span>TOP LOSS THIS YEAR</span><strong>Not available</strong></div></div>}
-          {slide.receipt && <div className="recap-insight story-receipt"><div><span>OBSERVED / UTC</span><strong>{range}</strong></div><dl><div><dt>Trade signatures</dt><dd>{data.transactions.toLocaleString()}</dd></div><div><dt>Active days</dt><dd>{data.activeDaysUtc.toLocaleString()}</dd></div><div><dt>Non-quote mints</dt><dd>{data.insights.eligible.toLocaleString()}</dd></div><div><dt>Most-seen token</dt><dd>{data.topTraded[0] ? data.tokenMetadata[data.topTraded[0].mint]?.name || data.topTraded[0].mint.slice(0,8)+'…' : 'Unavailable'}</dd></div><div><dt>Top pool venue</dt><dd>{data.topVenues[0]?.dex.replaceAll('_',' ') || 'Unavailable'}</dd></div></dl><small>COINGECKO · {partial?'PARTIAL RETRIEVAL':'INDEXING COVERAGE UNKNOWN'} · AS OF {new Date(data.asOf).toUTCString()}</small></div>}
+          {slide.receipt && <div className="recap-insight story-receipt"><div><span>OBSERVED / UTC</span><strong>{range}</strong></div><dl><div><dt>Trade signatures</dt><dd>{data.transactions.toLocaleString()}</dd></div><div><dt>Active days</dt><dd>{data.activeDaysUtc.toLocaleString()}</dd></div><div><dt>Non-quote mints</dt><dd>{data.insights.eligible.toLocaleString()}</dd></div><div><dt>Most-seen token</dt><dd>{data.topTraded[0] ? tokenLabel(data.tokenMetadata[data.topTraded[0].mint]?.name,data.tokenMetadata[data.topTraded[0].mint]?.symbol,data.topTraded[0].mint) : 'Unavailable'}</dd></div><div><dt>Top pool venue</dt><dd>{data.topVenues[0]?.dex.replaceAll('_',' ') || 'Unavailable'}</dd></div></dl><small>COINGECKO · {partial?'PARTIAL RETRIEVAL':'INDEXING COVERAGE UNKNOWN'} · AS OF {new Date(data.asOf).toUTCString()}</small></div>}
           {slide.receipt && <ReceiptDownload data={data}/>}
           {slide.calendar && <ActivityCalendar start={data.requestedStart} end={data.requestedEnd} activity={data.dailyActivity} onInteract={()=>{}}/>}
         {slide.legend && <LegendReveal data={data} address={address} />}
         {chapter !== FINAL && !slide.legend && slide.body && <p>{slide.body}</p>}
         {slide.calendar && data.busiestHourUtc && <p className="busiest-hour">Most active observed hour: <strong>{String(data.busiestHourUtc.hour).padStart(2,'0')}:00–{String((data.busiestHourUtc.hour+1)%24).padStart(2,'0')}:00 UTC</strong> · {data.busiestHourUtc.transactions.toLocaleString()} distinct trade transactions. Partial data may change this result.</p>}
         {chapter === FINAL && <div className="story-evidence" onTouchStart={event=>event.stopPropagation()} onTouchEnd={event=>event.stopPropagation()}>
-          <section className="recap-overview"><span>YOUR YEAR / OBSERVED</span><h1>Your year, at a glance.</h1><div className="overview-grid"><div><strong>{data.transactions.toLocaleString()}</strong><small>trade signatures</small></div><div><strong>{data.activeDaysUtc.toLocaleString()}</strong><small>active UTC days</small></div><div><strong>{data.insights.eligible.toLocaleString()}</strong><small>non-quote mints</small></div><div><strong>{data.legends.badges.filter(b=>b.status==='earned').length}</strong><small>achievements earned</small></div></div><p>Most-seen token: <b>{data.topTraded[0] ? data.tokenMetadata[data.topTraded[0].mint]?.name || `${data.topTraded[0].mint.slice(0,8)}…` : 'Unavailable'}</b> · Top DEX pool venue: <b>{data.topVenues[0]?.dex.replaceAll('_',' ') || 'Unavailable'}</b></p><small>{range} · {partial?'Partial retrieval':'Provider indexing coverage unknown'} · CoinGecko</small></section>
-          <section className="pnl-summary"><span>REALIZED PNL / SELECTED PERIOD</span><h2>Period PnL unavailable.</h2><p>{range}. Pre-period cost basis and transfers have not been reconciled, so a reliable period result cannot be calculated yet.</p><details><summary>View separate all-time CoinGecko estimates</summary><p>All-time provider estimates, separate from this recap period.</p>{data.pnl && <div className="pnl-extremes">{(['profit','loss'] as const).map(kind=>{const item=data.pnl?.extremes[kind];return <div key={kind}><span>{kind==='profit'?'Largest realized gain':'Largest realized loss'} · returned rows</span><strong>{item ? displayUsd(item.realized) : 'Unavailable'}</strong><small>{item ? item.name || `${item.mint.slice(0,8)}…` : 'No matching value in returned rows'}</small></div>})}</div>}{data.pnl && data.topTraded.some(t=>data.pnl?.tokens[t.mint]) ? <ul>{data.topTraded.filter(t=>data.pnl?.tokens[t.mint]).map(t=><li key={t.mint}><strong>{data.tokenMetadata[t.mint]?.name || data.tokenMetadata[t.mint]?.symbol || `${t.mint.slice(0,8)}…`}</strong><span>Realized {displayUsd(data.pnl?.tokens[t.mint]?.realized)}</span></li>)}</ul> : <p>All-time PnL is unavailable for the featured tokens in the returned provider page.</p>}<small>As of {data.pnl ? new Date(data.pnl.asOf).toUTCString() : 'unavailable'} · {data.pnl ? `${data.pnl.returned} of ${data.pnl.totalTokens} provider rows checked` : 'Provider response unavailable'} · Extremes compare token-level results in the returned page; missing pages may contain larger gains or losses. Cost basis and transfer coverage unverified. Selected-period PnL unavailable.</small></details></section>
+          <section className="recap-overview"><span>YOUR YEAR / OBSERVED</span><h1>Your year, at a glance.</h1><div className="overview-grid"><div><strong>{data.transactions.toLocaleString()}</strong><small>trade signatures</small></div><div><strong>{data.activeDaysUtc.toLocaleString()}</strong><small>active UTC days</small></div><div><strong>{data.insights.eligible.toLocaleString()}</strong><small>non-quote mints</small></div><div><strong>{data.legends.badges.filter(b=>b.status==='earned').length}</strong><small>achievements earned</small></div></div><p>Most-seen token: <b>{data.topTraded[0] ? data.tokenMetadata[data.topTraded[0].mint]?.symbol || `${data.topTraded[0].mint.slice(0,8)}…` : 'Unavailable'}</b> · Top DEX pool venue: <b>{data.topVenues[0]?.dex.replaceAll('_',' ') || 'Unavailable'}</b></p><small>{range} · {partial?'Partial retrieval':'Provider indexing coverage unknown'} · CoinGecko</small></section>
+          <WalletSnapshot wallet={wallet} address={address} saved={replay}/>
+          {storageIssue && <p role="status">This recap could not be saved on this device.</p>}
           <ShareCard data={data} />
           <details><summary>Explore unmeasured concepts</summary><PersonalityBadges /></details>
           <details className="evidence-details"><summary>Data &amp; transaction evidence <span aria-hidden="true">+</span></summary>
@@ -209,7 +221,7 @@ export default function WrappedView({address,period}:{address:string;period:Trad
     </div>
     <div className="wrapped-bottom">
       <span>{range} · {partial ? 'PARTIAL RETRIEVAL' : 'PROVIDER COVERAGE UNKNOWN'} · COINGECKO · {chapter+1} / {slides.length}</span>
-      <div>{!slide.legend && !slide.receipt && <DownloadChapter chapter={chapter} range={range} partial={partial} slide={{...slide,figure:slide.gains?'Unavailable':slide.figure,unit:slide.gains?'Top gain and top loss this year':slide.unit,items:slide.drift?[{name:'Memecoins',count:data.insights.categories.meme},{name:'RWA',count:data.insights.categories.rwa}]:slide.items?.map(item=>({name:item.kind === 'venue' ? item.id.replaceAll('_',' ') : data.tokenMetadata[item.id]?.name || data.tokenMetadata[item.id]?.symbol || `${item.id.slice(0,8)}…`,count:item.count}))}} />}<button type="button" onClick={()=>setChapter(FINAL)} disabled={chapter===FINAL}>Skip to summary</button><button type="button" onClick={()=>go(-1)} disabled={chapter===0} aria-label="Previous chapter">←</button><button type="button" onClick={()=>go(1)} disabled={chapter===FINAL} aria-label="Next chapter">→</button></div>
+      <div>{!slide.legend && !slide.receipt && <DownloadChapter chapter={chapter} range={range} partial={partial} slide={{...slide,figure:slide.gains?'Unavailable':slide.figure,unit:slide.gains?'Top gain and top loss this year':slide.unit,items:slide.drift?[{name:'Memecoins',count:data.insights.categories.meme},{name:'RWA',count:data.insights.categories.rwa}]:slide.items?.map(item=>({name:item.kind === 'venue' ? item.id.replaceAll('_',' ') : tokenLabel(data.tokenMetadata[item.id]?.name,data.tokenMetadata[item.id]?.symbol,item.id),count:item.count}))}} />}<button type="button" onClick={()=>setChapter(FINAL)} disabled={chapter===FINAL}>Skip to summary</button><button type="button" onClick={()=>go(-1)} disabled={chapter===0} aria-label="Previous chapter">←</button><button type="button" onClick={()=>go(1)} disabled={chapter===FINAL} aria-label="Next chapter">→</button></div>
     </div>
   </main>;
 }

@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useRef } from 'react';
 import Image from 'next/image';
-import { createTimeline, stagger } from 'animejs';
-import type { Timeline } from 'animejs';
+import {gsap} from 'gsap';
 import './HeroImprint.css';
+import MotionField from './MotionField';
 
 const traces = [
   'M38 141 H115 L145 114 H249',
@@ -27,13 +27,13 @@ const traces = [
 
 export default function HeroImprint() {
   const root = useRef<HTMLDivElement>(null);
-  const active = useRef<Timeline | null>(null);
+  const active = useRef<gsap.core.Timeline | null>(null);
 
   const replay = useCallback(() => {
     const element = root.current;
     if (!element || document.hidden || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    active.current?.cancel();
+    active.current?.kill();
     const lines = element.querySelectorAll('.imprint-trace');
     const scan = element.querySelector('.imprint-scan');
     const seal = element.querySelector('.imprint-seal');
@@ -41,20 +41,22 @@ export default function HeroImprint() {
     const sparks = element.querySelectorAll('.imprint-spark');
     if (!scan || !seal) return;
 
-    active.current = createTimeline({ defaults: { ease: 'outExpo' } })
-      .add(lines, { strokeDashoffset: [1, 0], opacity: [0.25, 1], duration: 850, delay: stagger(24) }, 0)
-      .add(scan, { translateY: ['-135px', '230px'], opacity: [0, 1, 0], duration: 750, ease: 'inOutSine' }, 0)
-      .add(rings, { scale: [0.35, 1], opacity: [0, 0.8], rotate: [-35, 0], duration: 1100, delay: stagger(110) }, 100)
-      .add(sparks, { scale: [0, 1], opacity: [0, 1], duration: 600, delay: stagger(75, {from:'center'}) }, 350)
-      .add(seal, { scale: [0.65, 1.08, 1], rotate: [-25, -6, -9], opacity: [0, 1], duration: 1100, ease:'outExpo' }, 200);
+    active.current = gsap.timeline({defaults:{ease:'power4.out'}})
+      .fromTo(lines,{strokeDasharray:1,strokeDashoffset:1,opacity:.25},{strokeDashoffset:0,opacity:1,duration:1.1,stagger:.025},0)
+      .fromTo(scan,{y:-135,opacity:0},{y:230,opacity:1,duration:.75,ease:'sine.inOut',onComplete:()=>gsap.set(scan,{opacity:0})},0)
+      .fromTo(rings,{scale:.25,opacity:0,rotation:-60},{scale:1,opacity:.8,rotation:0,duration:1.4,stagger:.12},.12)
+      .fromTo(sparks,{scale:0,opacity:0},{scale:1,opacity:1,duration:.75,stagger:{each:.08,from:'center'},ease:'back.out(2)'},.3)
+      .fromTo(seal,{scale:.4,rotation:-35,opacity:0},{scale:1,rotation:-9,opacity:1,duration:1.4,ease:'elastic.out(1,.55)'},.2);
+
   }, []);
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (!media.matches) replay();
     const stop = () => {
-      active.current?.cancel();
+      active.current?.kill();
       active.current = null;
+      if(root.current) {const mark=root.current.querySelector('.art-mark');if(mark){gsap.killTweensOf(mark);gsap.set(mark,{clearProps:'transform'});}}
       root.current?.querySelectorAll<SVGPathElement | HTMLElement>('.imprint-trace, .imprint-scan, .imprint-seal, .imprint-ring, .imprint-spark')
         .forEach(node => node.removeAttribute('style'));
     };
@@ -82,8 +84,9 @@ export default function HeroImprint() {
   },[]);
 
   return (
-    <div className="hero-art" ref={root} aria-hidden="true" onPointerEnter={event=>{if (event.pointerType === 'mouse' && window.matchMedia('(hover: hover)').matches) replay();}}>
-      <div className="imprint-dust">{Array.from({length:12},(_,index)=><i key={index}/>)}</div>
+    <div className="hero-art" ref={root} aria-hidden="true" onPointerEnter={event=>{if (event.pointerType === 'mouse' && window.matchMedia('(hover: hover)').matches) replay();}} onPointerMove={event=>{if(event.pointerType!=='mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const bounds=event.currentTarget.getBoundingClientRect();const mark=event.currentTarget.querySelector('.art-mark');if(mark)gsap.to(mark,{rotationY:((event.clientX-bounds.left)/bounds.width-.5)*12,rotationX:(.5-(event.clientY-bounds.top)/bounds.height)*10,transformPerspective:900,duration:.7,ease:'power3.out',overwrite:true});}} onPointerLeave={event=>{const mark=event.currentTarget.querySelector('.art-mark');if(mark && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)gsap.to(mark,{rotationX:0,rotationY:0,duration:.8,ease:'power3.out',overwrite:true});}}>
+      <MotionField scene={-1}/><div className="hero-art-label"><span>IDENTITY / ON CHAIN</span><span>SOLANA · 01</span></div><div className="imprint-dust">{Array.from({length:12},(_,index)=><i key={index}/>)}</div>
+      <div className="hero-ticket hero-ticket-one">PUBLIC<br/><strong>RECORDS</strong><span>✳ 001 / SOL</span></div><div className="hero-ticket hero-ticket-two"><span>YOUR WALLET</span><strong>YOUR<br/>STORY.</strong><b>↗</b></div>
       <div className="art-mark">
         <span className="imprint-ring imprint-ring-one" /><span className="imprint-ring imprint-ring-two" />
         <span className="imprint-spark spark-one" /><span className="imprint-spark spark-two" /><span className="imprint-spark spark-three" /><span className="imprint-spark spark-four" />
@@ -95,6 +98,7 @@ export default function HeroImprint() {
         <span className="imprint-scan" />
         <span className="imprint-seal"><Image src="/brand/approved-square.svg" alt="" width={420} height={420} /></span>
       </div>
+      <div className="hero-art-footer"><span>EVERY WALLET HAS A STORY</span><span>✳ SOLPRINT</span></div>
     </div>
   );
 }
