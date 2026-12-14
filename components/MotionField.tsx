@@ -17,17 +17,9 @@ export default function MotionField({scene}:{scene:number}) {
     if (!element) return;
     const media = gsap.matchMedia();
     media.add('(prefers-reduced-motion: no-preference)', () => {
-      const dots = element.querySelectorAll('.motion-field-dot');
       const contours = element.querySelectorAll('.motion-field-contour');
-      const glints = element.querySelectorAll('.motion-field-glint');
       const timeline = gsap.timeline({paused:true});
-      timeline.to(dots, {
-        y: i => (i % 2 ? -15 : 18), x: i => (i % 3 - 1) * 12,
-        opacity: i => i % 3 === 0 ? .75 : .38,
-        duration: 3.8, ease: 'sine.inOut', stagger: {each:.13, from:'center'}, repeat:-1, yoyo:true,
-      }, 0);
       timeline.to(contours, {rotation: scene % 2 ? -16 : 16, scale:1.07, transformOrigin:'50% 50%', duration:9, ease:'sine.inOut', stagger:.55, repeat:-1, yoyo:true}, 0);
-      timeline.to(glints, {rotation:90, scale:1.28, transformOrigin:'50% 50%', duration:4.5, ease:'sine.inOut', stagger:.8, repeat:-1, yoyo:true}, 0);
       let visible = false;
       const update = () => visible && !document.hidden ? timeline.play() : timeline.pause();
       const observer = new IntersectionObserver(entries => {visible = entries[0]?.isIntersecting ?? false; update();}, {threshold:.05});

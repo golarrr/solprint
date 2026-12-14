@@ -1,17 +1,45 @@
-import MotionField from './MotionField';
-const specks=Array.from({length:22},(_,i)=>({x:20+(i*83)%460,y:25+(i*137)%460,r:2+i%4}));
-export default function RecapAtmosphere({chapter}:{chapter:number}) {
- return <div className={`recap-atmosphere atmosphere-${chapter}`} aria-hidden="true"><MotionField scene={chapter}/><div className="foil-shapes"><span/><span/><span/></div><svg className="scene-art" viewBox="0 0 540 540" fill="none">
-  <defs><linearGradient id="scene-foil" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fafafa"/><stop offset=".25" stopColor="#b4a0ff"/><stop offset=".52" stopColor="#80f4d0"/><stop offset=".76" stopColor="#ffe995"/><stop offset="1" stopColor="#ff96bd"/></linearGradient><pattern id="recap-dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.5" fill="currentColor"/></pattern><pattern id="recap-lines" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="12" stroke="currentColor" strokeWidth="2"/></pattern></defs>
-  <g className="scene-halo" stroke="url(#scene-foil)" strokeWidth="3"><circle cx="270" cy="270" r="230" strokeDasharray="4 13"/><ellipse cx="270" cy="270" rx="250" ry="165" transform="rotate(-28 270 270)"/><circle cx="270" cy="40" r="9" fill="url(#scene-foil)"/><circle cx="470" cy="380" r="6" fill="url(#scene-foil)"/></g>
-  <g className="scene-glints" fill="url(#scene-foil)"><path d="M75 60 84 86 110 95 84 104 75 130 66 104 40 95 66 86Z"/><path d="M466 426 473 447 494 454 473 461 466 482 459 461 438 454 459 447Z"/></g>
-  {chapter===0 && <g className="scene-group"><circle cx="270" cy="270" r="200" fill="url(#recap-dots)" opacity=".22"/><path pathLength="1" className="scene-line scene-trace" d="M65 302h76l26-72 35 141 40-210 44 152 35-84 25 73h129" stroke="currentColor" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/><circle className="scene-accent" cx="242" cy="161" r="18" fill="#e6ff00" stroke="#09090b" strokeWidth="4"/><circle cx="346" cy="302" r="11" fill="#14f195" stroke="#09090b" strokeWidth="4"/><path d="M95 145h38m-19-19v38M410 370h42m-21-21v42" stroke="currentColor" strokeWidth="4"/></g>}
-  {chapter===1 && <g className="scene-group"><rect className="scene-deal" x="130" y="100" width="230" height="310" rx="18" transform="rotate(-16 130 100)" fill="#9945ff" stroke="#09090b" strokeWidth="5"/><rect className="scene-deal" x="155" y="95" width="230" height="310" rx="18" transform="rotate(9 155 95)" fill="#14f195" stroke="#09090b" strokeWidth="5"/><rect className="scene-card" x="150" y="110" width="230" height="310" rx="18" fill="#18181b" stroke="#09090b" strokeWidth="5"/><circle cx="265" cy="218" r="58" fill="#e6ff00"/><path d="M225 220h80m-40-40v80" stroke="#18181b" strokeWidth="10" strokeLinecap="round"/><path d="M190 320h145M190 345h100" stroke="#fafafa" strokeWidth="6" strokeLinecap="round"/><path d="m400 95 10 25 25 10-25 10-10 25-10-25-25-10 25-10z" fill="#ff4d6d" stroke="#09090b" strokeWidth="3"/></g>}
-  {chapter===2 && <g className="scene-group"><circle cx="270" cy="270" r="220" fill="url(#recap-dots)" opacity=".22"/><path className="scene-card" d="M270 70a200 200 0 1 1-190 260l190-60z" fill="#18181b" stroke="#09090b" strokeWidth="5"/><path className="scene-slice" d="M270 70v200L80 330A200 200 0 0 1 270 70Z" fill="#e6ff00" stroke="#09090b" strokeWidth="5"/><path className="scene-slice" d="M270 70a200 200 0 0 1 170 95L270 270Z" fill="#14f195" stroke="#09090b" strokeWidth="5"/><circle cx="270" cy="270" r="73" fill="#9945ff" stroke="#09090b" strokeWidth="5"/><path d="M270 225v90m-45-45h90" stroke="#fafafa" strokeWidth="7"/></g>}
-  {chapter===3 && <g className="scene-group"><path className="scene-line scene-route" d="M65 390C140 350 80 230 187 235S267 84 355 140s38 177 120 135" stroke="#09090b" strokeWidth="9" strokeLinecap="round" strokeDasharray="14 16"/><circle className="scene-node" cx="67" cy="390" r="25" fill="#e6ff00" stroke="#09090b" strokeWidth="5"/><circle className="scene-node" cx="187" cy="235" r="32" fill="#9945ff" stroke="#09090b" strokeWidth="5"/><circle className="scene-node" cx="355" cy="140" r="38" fill="#14f195" stroke="#09090b" strokeWidth="5"/><circle className="scene-node" cx="475" cy="275" r="29" fill="#ff4d6d" stroke="#09090b" strokeWidth="5"/><path d="M132 105h48m-24-24v48M366 410h48m-24-24v48" stroke="#09090b" strokeWidth="5"/></g>}
-  {chapter===4 && <g className="scene-group"><rect x="100" y="90" width="340" height="350" rx="24" fill="#18181b" stroke="#09090b" strokeWidth="5"/><path d="M100 170h340M180 68v48M360 68v48" stroke="#fafafa" strokeWidth="7" strokeLinecap="round"/>{Array.from({length:20},(_,i)=><rect className="scene-square" key={i} x={135+(i%5)*58} y={205+Math.floor(i/5)*48} width="32" height="28" rx="5" fill={i%4===0?'#e6ff00':i%3===0?'#14f195':'#ffffff'} opacity={i%4===0?1:.4}/>)}</g>}
-  {chapter===5 && <g className="scene-group"><path d="M128 64h285v368l-24-12-24 12-24-12-24 12-24-12-24 12-24-12-24 12-24-12-24 12-23-12-22 12z" fill="#fafafa" stroke="#09090b" strokeWidth="5" transform="rotate(8 270 260)"/><g transform="rotate(8 270 260)" stroke="#09090b" strokeWidth="5" strokeLinecap="round"><path d="M170 130h200M170 155h145M170 220h200M170 250h200M170 280h200M170 310h200M170 360h200"/><path d="M170 185h200" strokeDasharray="4 10"/></g><circle className="scene-stamp" cx="390" cy="380" r="55" fill="#9945ff" stroke="#09090b" strokeWidth="5"/><path className="scene-stamp" d="m365 380 17 17 35-35" stroke="#e6ff00" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round"/></g>}
-  {chapter===6 && <g className="scene-group"><path className="scene-medal" d="M270 55 300 140 390 116 383 207 470 235 408 302 458 379 366 388 352 478 270 436 188 478 174 388 82 379 132 302 70 235 157 207 150 116 240 140Z" fill="#e6ff00" stroke="#09090b" strokeWidth="6"/><circle className="scene-card" cx="270" cy="270" r="124" fill="#18181b" stroke="#09090b" strokeWidth="6"/><path d="m270 163 25 75 79 2-63 48 23 75-64-46-64 46 23-75-63-48 79-2z" fill="#14f195" stroke="#09090b" strokeWidth="5"/><circle cx="270" cy="270" r="21" fill="#9945ff" stroke="#09090b" strokeWidth="4"/></g>}
-  {specks.map((p,i)=><circle className="scene-particle" key={i} cx={p.x} cy={p.y} r={p.r} fill="currentColor" opacity=".35"/>)}
- </svg><span className="scene-mark">SOLPRINT / EVERY WALLET HAS A STORY</span></div>;
+'use client';
+import {useEffect,useRef} from 'react';
+import {gsap} from 'gsap';
+import {MorphSVGPlugin} from 'gsap/MorphSVGPlugin';
+import {MotionPathPlugin} from 'gsap/MotionPathPlugin';
+import type {TradeHistory} from '../lib/wallet-history';
+import TokenAvatar from './TokenAvatar';
+import {tokenLabel} from '../lib/token-label';
+gsap.registerPlugin(MorphSVGPlugin,MotionPathPlugin);
+
+const ribbon='M95 280C60 80 340 30 420 170C500 310 175 500 125 360C75 220 385 100 420 265C455 430 165 490 95 280Z';
+const folded='M85 260C150 20 420 100 430 235C440 370 90 440 105 315C120 190 360 30 395 195C430 360 160 490 85 260Z';
+
+/** Chapter-specific artwork. All loops share GSAP's ticker and sleep with the tab. */
+export default function RecapAtmosphere({chapter,data,animate=true}:{chapter:number;data:TradeHistory;animate?:boolean}) {
+ const root=useRef<HTMLDivElement>(null);
+ useEffect(()=>{
+  if(!root.current || !animate)return;
+  const media=gsap.matchMedia();
+  media.add('(prefers-reduced-motion: no-preference)',()=>{
+   const ctx=gsap.context(()=>{
+    const loops=gsap.timeline({repeat:-1,yoyo:true});
+    if(chapter===0){loops.to('.sculpture-fold',{morphSVG:folded,duration:8,ease:'sine.inOut',stagger:.06},0);loops.to('.sculpture',{rotation:8,y:-12,duration:8,ease:'sine.inOut'},0);}
+    if(chapter===1)loops.to('.ranking-watermark',{y:16,duration:6,ease:'sine.inOut'},0);
+    if(chapter===4)loops.to('.calendar-watermark',{rotation:4,y:12,duration:9,ease:'sine.inOut'},0);
+    if(chapter===2)loops.to('.museum-object',{y:-12,rotation:5,stagger:.3,duration:3.5,ease:'sine.inOut'},0);
+    if(chapter===3){root.current?.querySelectorAll('.route-traveler').forEach((node,i)=>{gsap.to(node,{motionPath:{path:`#venue-route-${i%3}`,align:`#venue-route-${i%3}`,alignOrigin:[.5,.5]},duration:5+i,repeat:-1,ease:'none'});});}
+    if(chapter===5)loops.to('.receipt-type',{x:-25,duration:6,ease:'sine.inOut'},0);
+   },root);
+   const visibility=()=>ctx.getTweens().forEach((t:gsap.core.Tween)=>document.hidden?t.pause():t.resume());
+   document.addEventListener('visibilitychange',visibility);visibility();
+   return()=>{document.removeEventListener('visibilitychange',visibility);ctx.revert();};
+  });
+  return()=>media.revert();
+ },[chapter,animate]);
+ const museum=data.topTraded.filter(t=>data.tokenMetadata[t.mint]?.category==='meme').slice(0,3);
+ return <div ref={root} className={`chapter-art chapter-art-${chapter}`} aria-hidden="true">
+  {chapter===0 && <svg className="sculpture" viewBox="0 0 540 540" fill="none"><defs><linearGradient id="metal" x1="0" y1="0" x2="1" y2=".7"><stop stopColor="#020915"/><stop offset=".18" stopColor="#658cff"/><stop offset=".3" stopColor="#f5d6ff"/><stop offset=".39" stopColor="#4117a4"/><stop offset=".52" stopColor="#070b19"/><stop offset=".66" stopColor="#ff7148"/><stop offset=".73" stopColor="#fff1ae"/><stop offset=".8" stopColor="#9e4eff"/><stop offset="1" stopColor="#071018"/></linearGradient></defs>{Array.from({length:12},(_,i)=><path key={i} className="sculpture-rib" d={ribbon} stroke="url(#metal)" strokeWidth={2.5} transform={`translate(${i*1.5} ${i*1.1}) rotate(${i*2.5} 270 270)`}/>)}<path className="sculpture-fold" d={ribbon} stroke="#e3d7ff" strokeWidth=".6"/></svg>}
+  {chapter===1 && <div className="ranking-watermark">ON<br/>REPEAT<span>↗</span></div>}
+  {chapter===2 && <div className="museum-gallery">{(museum.length?museum:[null]).map(token=><div className="museum-exhibit" key={token?.mint || 'empty'}><div className="museum-object">{token?<TokenAvatar imageUrl={data.tokenMetadata[token.mint]?.imageUrl} label={data.tokenMetadata[token.mint]?.symbol||'?'} size={110}/>:<span>?</span>}</div><div className="museum-plinth"/><span className="museum-caption">{token?tokenLabel(data.tokenMetadata[token.mint]?.name,data.tokenMetadata[token.mint]?.symbol,token.mint):'No classified meme tokens'}<small>{token?`${token.transactions} observed trades`:'An empty exhibition'}</small></span></div>)}</div>}
+  {chapter===3 && <svg className="venue-map" viewBox="0 0 600 500" fill="none"><defs><pattern id="route-grid" width="35" height="35" patternUnits="userSpaceOnUse"><path d="M35 0H0V35" stroke="currentColor" opacity=".12"/></pattern></defs><rect width="600" height="500" fill="url(#route-grid)"/>{['M30 400C140 400 140 100 300 100S450 350 570 350','M30 100C180 100 200 400 360 400S460 170 570 170','M80 480C80 280 510 250 510 20'].map((d,i)=><g key={d}><path id={`venue-route-${i}`} d={d} stroke={['#e6ff00','#14f195','#a78bfa'][i]} strokeWidth="2"/><circle className="route-traveler" r="7" fill={['#e6ff00','#14f195','#a78bfa'][i]}/></g>)}{[[300,100],[360,400],[510,170]].map(([x,y],i)=><g key={i}><circle cx={x} cy={y} r="19" fill="#0d211c" stroke="#e6ff00"/><text x={x} y={y+4} textAnchor="middle" fill="#e6ff00" fontSize="11">0{i+1}</text></g>)}</svg>}
+  {chapter===4 && <div className="calendar-watermark">SHOWED<br/>UP.</div>}
+  {chapter===5 && <div className="receipt-type">KEEP<br/>THE<br/>RECEIPT<span>↙</span></div>}
+ </div>;
 }

@@ -13,6 +13,7 @@ export default function ActivityCalendar({start,end,activity,onInteract}:{
   for (let time=first.getTime();time<=last.getTime() && days.length<366;time+=86400000)
     days.push(new Date(time).toISOString().slice(0,10));
   const peak = Math.max(1,...activity.map(day=>day.transactions));
+  const busiest = [...activity].sort((a,b)=>b.transactions-a.transactions || a.date.localeCompare(b.date))[0];
   const detail = selected ? `${selected}: ${counts.get(selected) ?? 0} distinct transaction signatures in returned trade records` : 'Select a date for its observed count.';
 
   return <div className="activity-calendar" onClick={event=>event.stopPropagation()} onPointerDown={onInteract}
@@ -32,7 +33,7 @@ export default function ActivityCalendar({start,end,activity,onInteract}:{
         })}
       </div>
     </div>
-    <p className="calendar-detail" role="status">{detail}</p>
+    <p className="calendar-detail" role="status">{detail}</p>{busiest && <p className="calendar-peak">Peak observed day <strong>{busiest.date}</strong> · {busiest.transactions.toLocaleString()} signatures</p>}
     <p className="calendar-note">Blank dates mean no indexed trades found; activity may be missing.</p>
   </div>;
 }

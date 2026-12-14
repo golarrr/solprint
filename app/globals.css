@@ -202,3 +202,20 @@ footer .logo img{width:150px}
 .hero-marquee-track{font:800 clamp(17px,1.6vw,23px)/1 var(--display);letter-spacing:.015em}.hero-marquee-track span{padding:0;flex:none}.hero-marquee-track b{padding:0 30px;color:#14f195;font-size:.8em}
 @media(max-width:700px){.hero-marquee{min-height:62px}.marquee-tag{padding:0 15px;font-size:9px}.marquee-tag span,.marquee-end{display:none}.hero-marquee-track{font-size:16px}.hero-marquee-track b{padding:0 20px}.marquee-window:before,.marquee-window:after{width:20px}}
 @media(max-width:390px){.marquee-tag{font-size:0;gap:0;padding:0 13px}.marquee-tag i{width:7px;height:7px}}
+
+/* Shared usability refinements across lookup, wallet and recap. */
+.skip-link{position:absolute;z-index:100;top:8px;left:8px;padding:12px 16px;background:var(--acid);color:var(--paper);font-weight:700;transform:translateY(-160%)}
+.skip-link:focus-visible{transform:translateY(0);outline:3px solid var(--mint);outline-offset:3px}
+.input-wrap input:focus-visible{outline:2px solid var(--acid);outline-offset:-2px}
+.wallet-value,.history-stats strong,.wrapped-figure,.wrapped-ranking strong,.overview-grid strong,.snapshot-sol strong{font-variant-numeric:tabular-nums}
+.wallet-page,.wallet-intro>*,.wallet-card,.activity,.history-section,.history-results{min-width:0}
+.wallet-address,.holding-identity,.wallet-notice,.history-section p{overflow-wrap:anywhere}
+@media(max-width:700px){.input-wrap input{font-size:16px;min-height:48px}.hero-description,.wallet-intro p{line-height:1.55}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.gekko-loading-mark{animation:none}}
+@media(forced-colors:active){.input-wrap input:focus-visible,.skip-link:focus-visible{outline:2px solid Highlight}}
+
+/* Landing: keep the editorial headline and reading column on a shared grid. */
+.method{grid-template-columns:minmax(0,1fr) minmax(0, .8fr);gap:clamp(48px,7vw,112px);align-items:start;background:#20152f;color:#fafafa;padding-block:clamp(80px,8vw,128px)}
+.method-title,.method-copy{min-width:0}.method-kicker,.method-copy span{display:block;font:700 11px/1.5 var(--mono);letter-spacing:.08em;color:#14f195}.method h2{font-size:clamp(48px,5.6vw,84px);line-height:.98;margin:24px 0;overflow-wrap:normal}.method h2 em{color:#e6ff00}.method-title>p{max-width:26ch;color:#ded8e6;font-size:18px;line-height:1.5}.method-copy{padding-top:2px}.method-copy>div{border-top:1px solid #777080;padding:20px 0 22px}.method-copy p{font-size:16px;line-height:1.6;margin:9px 0 0;max-width:52ch;color:#f1edf5}.method-copy a{color:#e6ff00;min-height:44px;display:inline-flex;align-items:center;margin-top:6px}.method-copy small{display:block;color:#c5becb;font-size:12px;margin-top:18px}.coverage-card h3{overflow-wrap:normal;word-break:normal}.section-head h2{min-width:0}.hero h1{text-wrap:balance}.input-wrap button:active,.header-link:active{transform:translateY(1px)}
+@media(max-width:800px){.method{grid-template-columns:minmax(0,1fr);gap:40px}.method h2{font-size:clamp(42px,9vw,68px)}.method-title>p{font-size:16px}}
+@media(max-width:360px){.section-head h2,.method h2{font-size:clamp(34px,10vw,40px)}.section-head,.section-head h2{max-width:100%}}

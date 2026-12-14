@@ -1,0 +1,52 @@
+/* Separate print studio surfaces; exported compositions are drawn independently. */
+.print-studio.share-card{gap:clamp(32px,6vw,110px);align-items:center;max-width:1440px;margin:auto;padding:48px 0}
+.wrapped-final .print-studio .share-kicker{color:#dfff00;letter-spacing:.14em}
+.wrapped-final .print-studio .share-content h1{font-size:clamp(40px,6vw,92px);line-height:.98;letter-spacing:-.055em;max-width:8em}
+.wrapped-final .print-studio .share-content h1 span{color:#dfff00}
+.wrapped-final .print-studio .share-artwork{padding:0;border:0;background:transparent;transform:rotate(2deg);box-shadow:20px 24px 0 #dfff0017;max-width:510px;width:100%;justify-self:center}
+.wrapped-final .print-studio .share-preview-label{padding:12px 0;letter-spacing:.08em;font-size:10px}
+.wrapped-final .print-studio .share-preview{width:100%;max-height:72vh;object-fit:contain;object-position:top;background:none;display:block}
+.wrapped-final .print-studio .share-options{display:flex;flex-wrap:wrap;gap:24px;margin:32px 0}
+.wrapped-final .print-studio .share-options select{border:1px solid #777;border-radius:0;min-height:48px;font-size:16px;background:#18181b;color:#fafafa}
+.wrapped-final .print-studio .share-toggle{align-self:end;min-height:48px}
+.wrapped-final .print-studio .share-actions{display:flex;flex-wrap:wrap;gap:12px}
+.wrapped-final .print-studio .share-actions button{background:#dfff00;color:#171713;border:0;min-height:52px;padding:16px 24px;font-weight:700}
+.wrapped-final .print-studio .share-actions a{min-height:48px;display:inline-flex;align-items:center}
+.print-studio :focus-visible,.legend-atelier :focus-visible{outline:3px solid #14f195;outline-offset:5px}
+.wrapped-copy .legend-atelier.legend-reveal{background:#101014;color:#f0eddf;border:0;box-shadow:none;border-radius:0;padding:clamp(20px,3vw,48px);width:100%;max-width:1220px}
+.legend-atelier .legend-collection-heading{align-items:end;margin-bottom:24px;gap:16px}
+.legend-atelier .legend-kicker{font-size:10px;color:#c6c3b7;letter-spacing:.16em}
+.wrapped-copy .legend-atelier.legend-reveal h2{font-size:clamp(36px,5vw,76px);line-height:1;letter-spacing:-.055em;color:#f0eddf}
+.wrapped-copy .legend-atelier.legend-reveal .legend-quip{font-size:14px;font-family:inherit;color:#c6c3b7;margin-top:14px}
+.legend-atelier .legend-counter{font-size:clamp(28px,4vw,54px);color:#dfff00;white-space:nowrap}
+.legend-atelier .legend-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:stretch;margin:28px 0}
+.legend-atelier .legend-tile{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;text-align:left;min-width:0;min-height:235px;padding:14px 12px;border:1px solid #77766d;border-radius:2px;background:var(--stock,#dad8c9);color:#161715;isolation:isolate;transition:transform .3s cubic-bezier(.22,1,.36,1),border-color .3s;box-shadow:3px 4px 0 #000}
+.legend-atelier .legend-tile:nth-child(1){--stock:#c2acff;transform:rotate(-3deg)}
+.legend-atelier .legend-tile:nth-child(2){--stock:#ffd476;transform:rotate(1.5deg)}
+.legend-atelier .legend-tile:nth-child(3){--stock:#dfff00;transform:rotate(-1deg)}
+.legend-atelier .legend-tile:nth-child(4){--stock:#9ce7dc;transform:rotate(2deg)}
+.legend-atelier .legend-tile:nth-child(5){--stock:#f6a791;transform:rotate(-2deg)}
+.legend-atelier .legend-tile::before{content:'';position:absolute;inset:6px;border:1px solid #16171566;pointer-events:none;z-index:-1}
+.legend-atelier .legend-tile.is-locked{background:#242429;color:#b0b0b8;border-color:#49494f;box-shadow:none}
+.legend-atelier .legend-tile.is-locked::before{border-color:#7773}
+.legend-atelier .legend-tile.is-selected{border-color:#fafafa;outline:2px solid #fafafa;outline-offset:3px;transform:translateY(-7px) rotate(0)}
+.legend-atelier .legend-card-number{font:10px monospace;letter-spacing:.04em;display:flex;justify-content:space-between}
+.legend-atelier .legend-tile-art{display:grid;place-items:center;width:100%;height:130px;filter:none;opacity:1;margin:0}
+.legend-atelier .legend-tile-art svg{height:112px;width:112px;color:currentColor}
+.legend-atelier .legend-tile.is-locked .legend-tile-art{opacity:.7}.legend-atelier .legend-tile.is-locked .legend-tile-art svg{filter:none;opacity:1}
+.legend-atelier .legend-tile-name{font-size:clamp(13px,1.2vw,19px);font-weight:800;line-height:1.05;letter-spacing:-.03em;margin-top:auto;color:inherit}
+.legend-atelier .legend-tile-status{font:9px monospace;color:inherit;margin-top:9px;letter-spacing:.03em}
+.legend-atelier .legend-selected{border-top:1px solid #55534d;padding-top:20px;gap:20px;font-size:14px}
+.legend-atelier .legend-selected summary{color:#dfff00;min-height:44px;cursor:pointer}
+.legend-atelier .legend-selected details p{line-height:1.6;max-width:75ch}
+.legend-atelier .legend-meta{font-family:inherit;font-size:11px;line-height:1.5;color:#adaba5;overflow-wrap:anywhere}
+.legend-atelier .legend-footer{margin-top:20px;gap:20px;flex-wrap:wrap}
+.legend-atelier .legend-footer label{display:flex;align-items:center;gap:8px;min-height:44px;font-size:12px}
+.legend-atelier .legend-footer input{width:18px;height:18px;accent-color:#dfff00}
+.legend-atelier .legend-actions button{background:#dfff00;color:#161715;border-radius:0;min-height:48px;padding:12px 18px}
+.legend-atelier .legend-actions a{color:#f0eddf;min-height:44px;display:inline-flex;align-items:center}
+@media(hover:hover){.legend-atelier .legend-tile:hover{transform:translateY(-10px) rotate(0)}.wrapped-final .print-studio .share-actions button:hover{background:#ecff74}}
+@media(max-width:900px){.legend-atelier .legend-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.legend-atelier .legend-tile{min-height:210px}.legend-atelier .legend-tile-art{height:115px}.legend-atelier .legend-tile-name{font-size:17px}.print-studio.share-card{padding:32px 0;gap:36px}.wrapped-final .print-studio .share-artwork{transform:rotate(1deg);max-width:430px}.wrapped-final .print-studio .share-preview{max-height:none}}
+@media(max-width:480px){.legend-atelier .legend-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.legend-atelier .legend-tile:last-child{grid-column:1/-1;min-height:160px;display:grid;grid-template-columns:1fr 1fr}.legend-atelier .legend-tile:last-child .legend-tile-art{grid-row:1/4;grid-column:1}.legend-atelier .legend-tile:last-child .legend-card-number{grid-column:2}.legend-atelier .legend-tile:last-child .legend-tile-name{grid-column:2}.legend-atelier .legend-tile:last-child .legend-tile-status{grid-column:2}.legend-atelier .legend-tile-name{font-size:16px}.legend-atelier .legend-selected{display:block}.legend-atelier .legend-counter{font-size:26px}.wrapped-final .print-studio .share-content h1{font-size:clamp(38px,11vw,60px)}}
+@media(prefers-reduced-motion:reduce){.legend-atelier .legend-tile{transition:none}}
+@media(max-width:600px){.legend-atelier .legend-collection-heading{display:block}.legend-atelier .legend-counter{display:block;margin-top:14px}.wrapped-copy .legend-atelier.legend-reveal h2{font-size:clamp(30px,8.5vw,44px);overflow-wrap:normal}.wrapped-copy .legend-atelier.legend-reveal .legend-quip{font:400 14px/1.5 var(--body,sans-serif);color:#c6c3b7}.legend-atelier .legend-tile-art svg{filter:none}}

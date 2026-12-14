@@ -1,17 +1,26 @@
 'use client';
 
-import {useEffect,useState} from 'react';
-
-const messages = ['Asking Gekko…', 'Checking with Gekko…', 'Gekko is on the case…', 'Gekko is gathering the details…'];
+import {useEffect, useRef} from 'react';
+import {gsap} from 'gsap';
+import './StoryLoading.css';
 
 export default function GekkoLoading({detail,className = ''}:{detail:string;className?:string}) {
-  const [message,setMessage] = useState(0);
+  const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const timer = window.setInterval(()=>setMessage(current=>(current+1)%messages.length),3500);
-    return ()=>window.clearInterval(timer);
-  },[]);
-  return <div className={`gekko-loading ${className}`} role="status">
-    <span className="gekko-loading-mark" aria-hidden="true">✳</span>
-    <div><strong aria-hidden="true">{messages[message]}</strong><span className="sr-only">Loading.</span><p>{detail}</p></div>
+    if (!root.current) return;
+    const media = gsap.matchMedia();
+    media.add('(prefers-reduced-motion: no-preference)', () => {
+      const loop = gsap.timeline({repeat: -1});
+      loop.to('.story-loading-line', {scaleY: .22, duration: .7, stagger: {each: .07, from: 'center'}, ease: 'sine.inOut'})
+        .to('.story-loading-line', {scaleY: 1, duration: .9, stagger: {each: .06, from: 'edges'}, ease: 'sine.inOut'}, '-=.4');
+      const visibility = () => {loop.paused(document.hidden);};
+      document.addEventListener('visibilitychange', visibility);
+      return () => document.removeEventListener('visibilitychange', visibility);
+    }, root);
+    return () => media.revert();
+  }, []);
+  return <div ref={root} className={`story-loading ${className}`} role="status">
+    <div className="story-loading-print" aria-hidden="true">{Array.from({length: 15}, (_, i) => <span className="story-loading-line" key={i} style={{height: `${28 + Math.sin(i / 14 * Math.PI) * 68}%`}}/>)}</div>
+    <div><strong>Your story is taking shape.</strong><p>{detail}</p><span className="story-loading-note">Reading the on-chain record</span></div>
   </div>;
 }

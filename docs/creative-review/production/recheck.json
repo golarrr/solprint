@@ -1,0 +1,11 @@
+{
+  "calendarHeading": "You showed up.",
+  "openingPerformance": {
+    "duration": 4016.5,
+    "frames": 241,
+    "meanMs": 16.66597510373444,
+    "p95Ms": 16.700000000000728,
+    "over25ms": 0
+  },
+  "errorOverflow": false
+}

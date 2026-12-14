@@ -6,7 +6,7 @@ import type {TradeHistory} from '../lib/wallet-history';
 import type {TradePeriod} from '../lib/trade-period.mjs';
 import GekkoLoading from './GekkoLoading';
 
-const labels:Record<TradePeriod,string> = {'30days':'Last 30 complete UTC days',week:'Last 7 UTC days',month:'Month to date',year:'Year to date',oneyear:'Last year (UTC)'};
+const labels:Record<TradePeriod,string> = {'30days':'Last 30 complete UTC days',week:'Last 7 UTC days',month:'Month to date',year:'Year to date',oneyear:'Last year'};
 
 export default function TradeHistoryView({address}:{address:string}) {
   const [period,setPeriod] = useState<TradePeriod|null>(null);
