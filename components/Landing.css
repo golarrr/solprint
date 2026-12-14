@@ -6,3 +6,9 @@
 @media(prefers-reduced-motion:reduce){.cover-word{transform:none!important}.solprint-cover button{transition:none}}
 
 .inside-print-art span{font-size:21px;overflow-wrap:anywhere}.inside-print-art{overflow:hidden}
+/* The cover is composed around the artwork and the lookup, with room for both. */
+.cover-hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,4vw,80px);padding-top:45px;padding-bottom:95px}.cover-copy{max-width:760px}.cover-copy h1{font-size:clamp(58px,5.1vw,100px);line-height:.98;letter-spacing:-.055em;margin-bottom:28px}.cover-description{max-width:39ch;font-size:clamp(15px,1.1vw,18px);line-height:1.6}.cover-colour{color:#14f195}.lookup-dock{max-width:580px}.lookup-field input{font-size:14px}.cover-bottom-line{bottom:14px}.cover-hero .print-art{max-width:800px;justify-self:end}
+@media(min-width:1600px){.cover-copy h1{font-size:clamp(80px,5.1vw,105px)}}
+@media(max-width:1050px){.cover-hero{gap:18px}.cover-copy h1{font-size:clamp(45px,5.2vw,68px)}.lookup-field{flex-wrap:nowrap}.lookup-field button{width:auto}}
+@media(max-width:700px){.cover-hero{display:flex;flex-direction:column;align-items:stretch;gap:20px;padding-top:50px;padding-bottom:100px}.cover-copy h1{font-size:clamp(43px,9vw,65px);line-height:1;margin-bottom:20px}.cover-description{font-size:15px;line-height:1.55}.cover-hero .print-art{width:min(100%,420px);align-self:center;order:2}.lookup-field input{font-size:16px}.cover-bottom-line{bottom:16px}.lookup-field{flex-wrap:nowrap}.lookup-field button{width:auto;gap:10px}.cover-copy{width:100%}}
+@media(max-width:360px){.cover-copy h1{font-size:clamp(38px,10vw,43px)}.lookup-field{flex-wrap:wrap}.lookup-field button{width:100%}}

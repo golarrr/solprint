@@ -25,7 +25,7 @@ export default function Experience() {
       const intro = gsap.timeline({defaults: {ease: 'power4.out'}});
       intro.from('.cover-word', {yPercent: 110, rotation: 3, duration: 1.1, stagger: .11})
         .from('.cover-description, .lookup-dock, .last-recap, .cover-trust', {y: 18, opacity: 0, duration: .8, stagger: .08}, .5)
-        .from('.print-art', {scale: .84, rotation: -12, opacity: 0, duration: 1.7}, .1);
+        .from('.print-art', {scale: .94, y: 25, opacity: 0, duration: 1.5}, .1);
       const onVisibility = () => {intro.paused(document.hidden);};
       document.addEventListener('visibilitychange', onVisibility);
       return () => document.removeEventListener('visibilitychange', onVisibility);
@@ -59,8 +59,8 @@ export default function Experience() {
     <main id="main-content" tabIndex={-1}>
       <section className="cover-hero" aria-labelledby="hero-title" data-enter>
         <div className="cover-copy">
-          <h1 id="hero-title"><span className="cover-mask"><span className="cover-word">Your wallet.</span></span><span className="cover-mask"><span className="cover-word">In full</span></span><span className="cover-mask"><span className="cover-word cover-colour">colour.</span></span></h1>
-          <p className="cover-description">The tokens. The obsessions. The days you showed up.<br className="cover-desktop-break"/> Turn a year of Solana trades into your own story.</p>
+          <h1 id="hero-title"><span className="cover-mask"><span className="cover-word">Every wallet</span></span><span className="cover-mask"><span className="cover-word">has a <span className="cover-colour">story.</span></span></span></h1>
+          <p className="cover-description">A year of trades, familiar tokens, and the days that made your mark. Your Solana story, ready to explore.</p>
           <form className="lookup-dock" id="start" onSubmit={getRecap} noValidate aria-busy={opening}>
             <label htmlFor="wallet">Start with a public Solana address</label>
             <div className="lookup-field"><input ref={inputRef} id="wallet" name="walletAddress" value={address} onChange={event => {setAddress(event.target.value); setError(''); setOpening(false);}} placeholder="Paste your address" autoComplete="off" spellCheck={false} aria-invalid={!!error} aria-describedby={error ? 'wallet-error' : 'lookup-note'} /><button type="submit" disabled={opening}>{opening ? 'Opening…' : 'Make my recap'} <span aria-hidden="true">↗</span></button></div>
