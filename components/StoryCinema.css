@@ -58,3 +58,21 @@
   .wrapped-chapter-3 .rank-name{font-size:clamp(15px,4.5vw,20px);overflow-wrap:anywhere}
   .wrapped-chapter-3 .wrapped-ranking strong{font-size:clamp(24px,7vw,32px)}
 }
+
+/* One quiet control, with separate actions for soundtrack and story. */
+.wrapped-top .playback-controls{display:flex;align-items:center;gap:0;padding:0;border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:999px;overflow:visible;flex:none}
+.wrapped-top .playback-controls .recap-audio{position:static;width:auto;height:auto}
+.wrapped-top .playback-controls button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:44px;padding:0 15px;border:0;border-radius:999px;background:transparent;color:inherit;box-shadow:none;font:600 10px/1 var(--story-mono);letter-spacing:.02em;white-space:nowrap;cursor:pointer}
+.wrapped-top .playback-controls>button{border-left:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:0 999px 999px 0}
+.wrapped-top .playback-controls .recap-audio-button{width:auto;height:auto;border-radius:999px 0 0 999px}
+.wrapped-top .playback-controls button:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
+.wrapped-top .playback-controls button:focus-visible{outline:2px solid currentColor;outline-offset:3px;position:relative;z-index:2}
+.wrapped-top .playback-controls button:disabled{opacity:.45;cursor:default}
+.wrapped-top .playback-controls svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media(max-width:600px){
+ .wrapped-top .playback-controls button{width:44px;padding:0}
+ .wrapped-top .playback-controls button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+@media(max-width:600px){.wrapped-top .playback-controls .recap-audio-button{width:44px}}
+.wrapped-top .playback-controls .recap-audio,.wrapped-top .playback-controls button{color:var(--wrap-fg)}
+.wrapped-top .playback-controls button:hover{color:var(--wrap-fg)}

@@ -184,7 +184,7 @@ export default function WrappedView({address,period,replay=false}:{address:strin
     <div className="wrapped-top">
       <Link href={walletUrl} aria-label="Exit recap and return home">← Exit</Link>
       <span>SOLPRINT / {replay ? 'SAVED RECAP' : names[period].toUpperCase()}</span>
-      <div className="playback-controls"><RecapAudio/><button type="button" data-playback-control onClick={()=>setAutoplay(value=>!value)} disabled={chapter===FINAL} aria-label={autoplay ? "Pause automatic slide playback" : "Play automatic slide playback"}>{autoplay ? "Ⅱ PAUSE" : "▶ PLAY"}</button></div>
+      <div className="playback-controls"><RecapAudio/><button type="button" data-playback-control onClick={()=>setAutoplay(value=>!value)} disabled={chapter===FINAL} aria-label={autoplay ? "Pause automatic slide playback" : "Play automatic slide playback"}><svg viewBox="0 0 24 24" aria-hidden="true">{autoplay ? <path d="M8 5v14M16 5v14"/> : <path d="m9 5 10 7-10 7z"/>}</svg><span>Story {autoplay ? "pause" : "play"}</span></button></div>
     </div>
     <div className="wrapped-progress" aria-label={`Chapter ${chapter+1} of ${slides.length}`}>{slides.map((_,index)=><span key={index} className={index<chapter ? 'filled' : ''}>{index===chapter && chapter!==FINAL && <span key={chapter} ref={progressRef} className="wrapped-progress-current"/>}{index===FINAL && chapter===FINAL && <span className="wrapped-progress-current is-complete"/>}</span>)}</div>
     <div className="wrapped-stage" ref={stageRef} onClick={event => {
