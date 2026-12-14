@@ -16,17 +16,21 @@ export default function RecapAtmosphere({chapter,data,animate=true}:{chapter:num
   const media=gsap.matchMedia();
   media.add('(prefers-reduced-motion: no-preference)',()=>{
    const ctx=gsap.context(()=>{
-    const loops=gsap.timeline({repeat:-1,yoyo:true});
+    const loops=gsap.timeline({repeat:-1,yoyo:true,paused:true});
     if(chapter===0)loops.to('.year-art-lines i',{opacity:.35,stagger:.08,duration:1.6,ease:'sine.inOut'},0);
     if(chapter===1)loops.to('.token-art-item',{y:-8,stagger:.4,duration:3,ease:'sine.inOut'},0);
     if(chapter===4)loops.to('.calendar-watermark',{rotation:4,y:12,duration:9,ease:'sine.inOut'},0);
     if(chapter===2)loops.to('.museum-object',{y:-12,rotation:5,stagger:.3,duration:3.5,ease:'sine.inOut'},0);
 
     if(chapter===5)loops.to('.receipt-type',{x:-25,duration:6,ease:'sine.inOut'},0);
+    let visible=false;
+    const update=()=>{if(document.hidden || !visible)loops.pause();else loops.resume();};
+    const observer=new IntersectionObserver(entries=>{visible=entries[0]?.isIntersecting ?? false;update();},{threshold:0});
+    observer.observe(root.current!);
+    document.addEventListener('visibilitychange',update);
+    return()=>{observer.disconnect();document.removeEventListener('visibilitychange',update);};
    },root);
-   const visibility=()=>ctx.getTweens().forEach((t:gsap.core.Tween)=>document.hidden?t.pause():t.resume());
-   document.addEventListener('visibilitychange',visibility);visibility();
-   return()=>{document.removeEventListener('visibilitychange',visibility);ctx.revert();};
+   return()=>ctx.revert();
   });
   return()=>media.revert();
  },[chapter,animate]);

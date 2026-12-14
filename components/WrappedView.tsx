@@ -126,7 +126,16 @@ export default function WrappedView({address,period,replay=false}:{address:strin
       const title=root.querySelectorAll('.story-title-word');
       if(title.length)timeline.from(title,{yPercent:110,rotation:chapter===1?-6:0,duration:1,stagger:.06},.06);
       const count=root.querySelector<HTMLElement>('.story-count');
-      if(count){const end=Number(count.dataset.count);const proxy={value:0};timeline.to(proxy,{value:end,duration:1.6,onUpdate:()=>{count.textContent=Math.round(proxy.value).toLocaleString('en-US');}},.2);}
+      if(count){
+        const end=Number(count.dataset.count),formatter=new Intl.NumberFormat('en-US');
+        const proxy={value:0};let lastValue=-1,lastUpdate=-Infinity;
+        timeline.to(proxy,{value:end,duration:1.6,onUpdate:()=>{
+          const value=Math.round(proxy.value),now=performance.now();
+          if(value!==lastValue && (now-lastUpdate>=33 || value===end)){
+            count.textContent=formatter.format(value);lastValue=value;lastUpdate=now;
+          }
+        }},.2);
+      }
       const rows=root.querySelectorAll('.wrapped-ranking li,.drift-grid article,.legend-tile');
       if(rows.length)timeline.from(rows,{x:chapter===3?80:0,y:chapter===3?0:45,opacity:0,duration:.85,stagger:.12},.2);
       const art=root.querySelector('.chapter-art');
