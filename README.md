@@ -142,3 +142,5 @@ Latest local review: production Chromium 158 on Linux used intercepted fixture r
 The Taste skill gate reports `GATE: OPEN 34` with its three rounds exhausted; the stored findings refer to the previous landing implementation and could not be refreshed. No waivers were applied. Its most recent complete report remains in local `.taste-skill/gate/consistency/report.json` and is not a current assessment of the rebuilt page.
 
 The landing cover uses original generated sculpture artwork in `public/art/solprint-sculpture.webp`. The artwork is decorative, compressed for delivery, and has a static reduced-motion presentation. The public-address form remains the entry point to the one-year recap.
+
+The recap labels distinct indexed trade signatures as observed trade transactions; they are not a complete transaction history. Its museum draws from all classified meme mints, not just the top-ranked tokens. Token artwork uses verified metadata when available and otherwise shows initials; recognized venues use their official-site icons with the same fallback. Playback and music controls are independent.

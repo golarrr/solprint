@@ -59,6 +59,7 @@ async function fetchMetadata(mint:string):Promise<TokenMetadata> {
     typeof details.platforms !== 'object' || !('solana' in details.platforms) || details.platforms.solana !== mint) return metadata;
   const listing:TokenMetadata = {
     ...metadata,listing:'verified',coinId:a.coingecko_coin_id,
+    imageUrl:metadata.imageUrl ?? ('image' in details && details.image && typeof details.image === 'object' && 'small' in details.image ? safeImage(details.image.small) : null),
     categories:'categories' in details && Array.isArray(details.categories) ?
       details.categories.filter((category:unknown):category is string=>typeof category === 'string').slice(0,5).map(category=>category.slice(0,80)) : [],
   };

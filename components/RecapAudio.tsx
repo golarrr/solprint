@@ -16,10 +16,10 @@ export default function RecapAudio() {
  },[]);
  const playing=state==='playing';
  const label=playing?'Mute music':state==='muted'?'Unmute music':'Play music';
- return <aside className={`recap-audio ${playing?'is-playing':'is-still'}`} aria-label="Recap soundtrack">
+ return <aside data-playback-control className={`recap-audio ${playing?'is-playing':'is-still'}`} aria-label="Recap soundtrack">
   <div className="recap-audio-inner">
    <div className="recap-audio-side recap-audio-artist"><span>ARTIST</span><strong>Ornave</strong></div>
-   <button type="button" className="recap-audio-button" onClick={()=>void toggleRecapAudio()} aria-label={`${label}: Soft Dusk by Ornave`} title={label}>
+   <button type="button" data-playback-control className="recap-audio-button" onClick={()=>void toggleRecapAudio()} aria-label={`${label}: Soft Dusk by Ornave`} title={label}>
     <span className="recap-record"><span className="recap-record-cover"/><span className="recap-record-hole"/></span>
     <span className="recap-audio-toggle" aria-hidden="true">{playing ? <svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l4 6m0-6-4 6"/></svg> : <svg viewBox="0 0 24 24"><path d="m9 5 10 7-10 7z"/></svg>}</span>
    </button>

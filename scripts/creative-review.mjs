@@ -26,7 +26,7 @@ async function fixture(){
   await page.route('**/api/wallet/**',r=>r.request().url().includes('/history')?r.fulfill({json:data}):r.fulfill({status:503,json:{error:'Fixture: supplemental wallet unavailable'}}));
   await page.goto(origin,{waitUntil:"domcontentloaded"});await page.waitForTimeout(1000);await page.screenshot({path:path.join(dir,`landing-${width}.png`),fullPage:true});
   await page.goto(`${origin}/wrapped/${address}?period=oneyear`,{waitUntil:"domcontentloaded"});await page.locator('.wrapped-stage').waitFor({timeout:90000});
-  const play=page.locator('[data-playback-control]');if((await play.getAttribute('aria-label'))?.includes('Pause'))await play.click();
+  const play=page.locator('button[data-playback-control][aria-label*="automatic slide playback"]');if((await play.getAttribute('aria-label'))?.includes('Pause'))await play.click();
   for(let chapter=0;chapter<8;chapter++){
    await page.waitForTimeout(1400);
    const actual=await page.locator('.wrapped-progress').getAttribute('aria-label');if(actual!==`Chapter ${chapter+1} of 8`)throw new Error(`Capture interrupted: expected chapter ${chapter+1}, got ${actual}`);await page.screenshot({path:path.join(dir,`chapter-${chapter+1}-${width}.png`),fullPage:true});
@@ -41,7 +41,7 @@ async function fixture(){
  if(process.env.REVIEW_INTERACTIONS==='1'){
   const page=await browser.newPage({viewport:{width:390,height:844}});await page.route('**/api/wallet/**',r=>r.request().url().includes('/history')?r.fulfill({json:data}):r.fulfill({status:503,json:{error:'Fixture unavailable'}}));
   await page.goto(`${origin}/wrapped/${address}?period=oneyear`,{waitUntil:"domcontentloaded"});await page.locator('.wrapped-stage').waitFor();await page.waitForTimeout(1000);
-  const progress=()=>page.locator('.wrapped-progress').getAttribute('aria-label');const play=page.locator('[data-playback-control]');
+  const progress=()=>page.locator('.wrapped-progress').getAttribute('aria-label');const play=page.locator('button[data-playback-control][aria-label*="automatic slide playback"]');
   report.interactions={initial:await progress(),initialPlayback:await play.getAttribute('aria-label')};
   const music=page.locator('.recap-audio-button');if(await music.count()){await music.click();report.interactions.musicKeepsPlaying=(await play.getAttribute('aria-label')).includes('Pause');}
   await page.waitForTimeout(8500);report.interactions.autoAdvanced=await progress();
@@ -50,7 +50,7 @@ async function fixture(){
   await play.click();report.interactions.resume=(await play.getAttribute('aria-label')).includes('Pause');
   for(let i=0;i<6;i++){await page.keyboard.press(i%2?'ArrowLeft':'ArrowRight');await page.waitForTimeout(70);}await page.waitForTimeout(1000);report.interactions.rapidNavigationVisible=await page.locator('.wrapped-stage').isVisible();
   await page.close();
-  const reduced=await browser.newPage({reducedMotion:'reduce',viewport:{width:390,height:844}});await reduced.route('**/api/wallet/**',r=>r.request().url().includes('/history')?r.fulfill({json:data}):r.fulfill({status:503,json:{}}));await reduced.goto(`${origin}/wrapped/${address}?period=oneyear`,{waitUntil:"domcontentloaded"});await reduced.locator('.wrapped-stage').waitFor();report.interactions.reducedDefaultPaused=(await reduced.locator('[data-playback-control]').getAttribute('aria-label')).includes('Play');await reduced.screenshot({path:path.join(dir,'reduced-motion-390.png'),fullPage:true});await reduced.close();
+  const reduced=await browser.newPage({reducedMotion:'reduce',viewport:{width:390,height:844}});await reduced.route('**/api/wallet/**',r=>r.request().url().includes('/history')?r.fulfill({json:data}):r.fulfill({status:503,json:{}}));await reduced.goto(`${origin}/wrapped/${address}?period=oneyear`,{waitUntil:"domcontentloaded"});await reduced.locator('.wrapped-stage').waitFor();report.interactions.reducedDefaultPaused=(await reduced.locator('button[data-playback-control][aria-label*="automatic slide playback"]').getAttribute('aria-label')).includes('Play');await reduced.screenshot({path:path.join(dir,'reduced-motion-390.png'),fullPage:true});await reduced.close();
  }
 
  if(process.env.REVIEW_EDGE==='1'){

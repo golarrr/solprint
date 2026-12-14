@@ -31,11 +31,11 @@ export default function DownloadChapter({slide,range,partial,chapter}:{slide:Cha
         slide.items.slice(0,3).forEach((item,index)=>{
           ctx.fillStyle=index===0?'#14f195':'#24242b';ctx.fillRect(65,y,950,145);
           ctx.fillStyle=index===0?'#09090b':'#fafafa';ctx.font='bold 42px sans-serif';ctx.fillText(`${index+1}. ${item.name}`,90,y+57,850);
-          ctx.font='26px sans-serif';ctx.fillText(`${item.count.toLocaleString()} observed trade signatures`,90,y+105,850);y+=165;
+          ctx.font='26px sans-serif';ctx.fillText(`${item.count.toLocaleString()} observed trade transactions`,90,y+105,850);y+=165;
         });
       }
       ctx.fillStyle='#c8c8ce';ctx.font='30px sans-serif';wrap(slide.body,65,y+65,950,42,6);
-      ctx.fillStyle='#a1a1aa';ctx.font='24px sans-serif';ctx.fillText(range,65,1635,950);ctx.fillText(partial?'Partial retrieval · observed records only':'Observed records · provider coverage unknown',65,1680,950);ctx.fillText('On-chain data by CoinGecko',65,1725);
+      ctx.fillStyle='#a1a1aa';ctx.font='24px sans-serif';ctx.fillText(range,65,1635,950);ctx.fillText(partial?'Partial retrieval · observed records only':'Some trades may be missing',65,1680,950);ctx.fillText('On-chain data by CoinGecko',65,1725);
       const logo = new window.Image();logo.src='/brand/lockup-reverse.svg';await new Promise<void>((resolve,reject)=>{logo.onload=()=>resolve();logo.onerror=()=>reject(new Error('Could not load the SOLPRINT logo.'));});
       ctx.drawImage(logo,65,1770,300,60);
       const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,'image/png'));if (!blob) throw new Error('Image export failed.');

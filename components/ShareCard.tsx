@@ -33,9 +33,9 @@ export default function ShareCard({data}:{data:TradeHistory}) {
       const canvas=canvasRef.current;if (!canvas) return;
       const ctx=canvas.getContext('2d');if (!ctx) {setError('Image creation is unavailable in this browser.');return;}
       const tokens=showStats ? data.topTraded.slice(0,3) : [];
-      const images=await Promise.all(tokens.map(token=>{
+      const [logo,...images]=await Promise.all([loadImage('/brand/lockup-ink.svg'),...tokens.map(token=>{
         const url=data.tokenMetadata[token.mint]?.imageUrl;return url ? loadImage(url,true) : Promise.resolve(null);
-      }));
+      })]);
       if (cancelled) return;
       canvas.width=1080;canvas.height=format==='story'?1920:1080;
       const h=canvas.height;
@@ -45,7 +45,7 @@ export default function ShareCard({data}:{data:TradeHistory}) {
       if (cancelled) return;
       const story=format==='story';
       ctx.fillStyle='#f0eddf';ctx.fillRect(0,0,1080,h);
-      ctx.fillStyle='#161715';ctx.font='800 36px Syne, sans-serif';ctx.fillText('SOLPRINT',56,78);
+      ctx.fillStyle='#161715';if(logo)ctx.drawImage(logo,56,37,230,46);else {ctx.font='800 36px Syne, sans-serif';ctx.fillText('SOLPRINT',56,78);}
       ctx.textAlign='right';ctx.font='500 19px monospace';ctx.fillText('THE WALLET EDITION',1024,75);ctx.textAlign='left';
       ctx.fillRect(56,106,968,2);ctx.font='500 20px monospace';ctx.fillText(`${data.requestedStart.slice(0,10)} — ${data.requestedEnd.slice(0,10)}`,56,146);
       const bandTop=story?240:185,bandHeight=story?680:375;
@@ -54,11 +54,11 @@ export default function ShareCard({data}:{data:TradeHistory}) {
       for(let i=0;i<48;i++){const a=i*Math.PI/24;ctx.beginPath();const inner=story?77:48,outer=story?310:210;ctx.moveTo(Math.cos(a)*inner,Math.sin(a)*inner);ctx.lineTo(Math.cos(a+.36)*outer,Math.sin(a+.36)*outer);ctx.stroke();}ctx.restore();
       ctx.fillStyle='#161715';ctx.font='800 68px Syne, sans-serif';ctx.fillText('LEFT A',56,bandTop+83);ctx.fillText('MARK.',56,bandTop+153);
       const fit=(text:string,size:number,width:number)=>{while(size>16){ctx.font=`800 ${size}px Syne, sans-serif`;if(ctx.measureText(text).width<=width)break;size-=2;}};
-      if(showStats){const count=data.transactions.toLocaleString('en-US');fit(count,story?240:175,660);ctx.fillText(count,48,bandTop+bandHeight-85);ctx.font='600 21px monospace';ctx.fillText('OBSERVED TRADE SIGNATURES',56,bandTop+bandHeight-25);}
+      if(showStats){const count=data.transactions.toLocaleString('en-US');fit(count,story?240:175,660);ctx.fillText(count,48,bandTop+bandHeight-85);ctx.font='600 21px monospace';ctx.fillText('OBSERVED TRADE TRANSACTIONS',56,bandTop+bandHeight-25);}
       else{ctx.font='800 95px Syne, sans-serif';ctx.fillText('YOUR STORY.',56,bandTop+bandHeight-45,950);}
       const statsY=bandTop+bandHeight+55;
       if(showStats){ctx.fillStyle='#161715';fit(data.activeDaysUtc.toLocaleString('en-US'),65,350);ctx.fillText(data.activeDaysUtc.toLocaleString('en-US'),56,statsY+25);ctx.font='500 19px monospace';ctx.fillText('TRADE-ACTIVE DAYS',56,statsY+58);
-        ctx.textAlign='right';ctx.font='800 65px Syne, sans-serif';ctx.fillText(data.distinctMintsInTradeLegs.toLocaleString('en-US'),1024,statsY+25,350);ctx.font='500 19px monospace';ctx.fillText('TOKENS OBSERVED',1024,statsY+58);ctx.textAlign='left';
+        ctx.textAlign='right';ctx.font='800 65px Syne, sans-serif';ctx.fillText(data.insights.eligible.toLocaleString('en-US'),1024,statsY+25,350);ctx.font='500 19px monospace';ctx.fillText('TOKENS OBSERVED',1024,statsY+58);ctx.textAlign='left';
         const listTop=statsY+(story?190:100),row=story?151:82;ctx.font='500 18px monospace';ctx.fillText('ON REPEAT',56,listTop-19);
         tokens.forEach((token,i)=>{const y=listTop+i*row,meta=data.tokenMetadata[token.mint];ctx.fillStyle='#161715';ctx.fillRect(56,y,968,1);ctx.font='500 18px monospace';ctx.fillText(`0${i+1}`,56,y+row*.58);
           const r=story?33:23,cx=story?150:142,cy=y+row/2;ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.clip();ctx.fillStyle=['#9945ff','#14f195','#ff6348'][i];ctx.fillRect(cx-r,cy-r,r*2,r*2);if(images[i])ctx.drawImage(images[i]!,cx-r,cy-r,r*2,r*2);else{ctx.fillStyle='#161715';ctx.textAlign='center';ctx.font='700 20px sans-serif';ctx.fillText((meta?.symbol||'?').slice(0,2),cx,cy+7);}ctx.restore();
@@ -66,7 +66,7 @@ export default function ShareCard({data}:{data:TradeHistory}) {
         });
         if(!tokens.length){ctx.font='500 25px sans-serif';ctx.fillText('A quiet chapter. No token records returned.',56,listTop+45,950);}
       }else{ctx.font='800 75px Syne, sans-serif';ctx.fillText('EVERY WALLET',56,statsY+80);ctx.fillText('HAS A STORY.',56,statsY+165);}
-      ctx.fillStyle='#161715';ctx.fillRect(56,h-89,968,2);ctx.font='500 18px monospace';ctx.fillText('On-chain data by CoinGecko',56,h-53);ctx.textAlign='right';ctx.fillText(data.coverage.retrieval==='partial'?'Partial records':'Coverage unknown',1024,h-53);ctx.textAlign='left';
+      ctx.fillStyle='#161715';ctx.fillRect(56,h-89,968,2);ctx.font='500 18px monospace';ctx.fillText('On-chain data by CoinGecko',56,h-53);ctx.textAlign='right';ctx.fillText(data.coverage.retrieval==='partial'?'Partial records':'Some trades may be missing',1024,h-53);ctx.textAlign='left';
       setReady(true);
     }
     void render().catch(()=>{if (!cancelled) setError('Could not create the image. Please try again.');});

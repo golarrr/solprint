@@ -1,5 +1,6 @@
 'use client';
 import {tokenLabel} from '../lib/token-label';
+import {venueLogo} from '../lib/venue-logo';
 
 import {useCallback,useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
@@ -20,6 +21,7 @@ CustomEase.create('storyReveal','0.16,1,0.3,1');
 import LegendReveal from './LegendReveal';
 import ReceiptDownload from './ReceiptDownload';
 import RecapAtmosphere from './RecapAtmosphere';
+import RecapAudio from './RecapAudio';
 
 import {readLastRecap,saveLastRecap} from '../lib/last-recap';
 import type {WalletOverview} from '../lib/live-wallet';
@@ -163,12 +165,12 @@ export default function WrappedView({address,period,replay=false}:{address:strin
     label:string;title:string;figure:string;unit:string;body:string;calendar?:boolean; drift?:boolean; receipt?:boolean; legend?:boolean; gains?:boolean;
     items?:{id:string;count:number;kind:'token'|'venue';volumeUsd:string|null;pricedRecords:number;records:number}[];
   }[] = [
-    {label:'THE HOOK',title:'Every trade leaves a trace.',figure:data.transactions.toLocaleString(),unit:'observed trade signatures',body:'Observed trades, each a little part of your story. Based on CoinGecko pool records; some activity may be missing.'},
-    {label:'TOP TOKENS',title:'Your favourite tokens.',figure:'',unit:'',body:'Ranked by distinct observed signatures. Routed trades can include intermediary tokens; wrapped SOL and USDC are excluded.',items:data.topTraded.map(item=>({id:item.mint,count:item.transactions,volumeUsd:item.volumeUsd,pricedRecords:item.pricedRecords,records:item.records,kind:'token'}))},
-    {label:'YOUR COLLECTION',title:'The Meme Museum.',figure:'',unit:'',body:`Distinct signatures touching currently classified mints. ${data.insights.unknown} of ${data.insights.eligible} observed mints remain unknown; a signature may appear in multiple categories.`,drift:true},
+    {label:'THE HOOK',title:'Every trade leaves a trace.',figure:data.transactions.toLocaleString(),unit:'observed trade transactions',body:'Observed trades, each a little part of your story. Based on CoinGecko pool records; some activity may be missing.'},
+    {label:'TOP TOKENS',title:'Your favourite tokens.',figure:'',unit:'',body:'Based on transactions in CoinGecko pool records. Routed trades can include intermediary tokens.',items:data.topTraded.map(item=>({id:item.mint,count:item.transactions,volumeUsd:item.volumeUsd,pricedRecords:item.pricedRecords,records:item.records,kind:'token'}))},
+    {label:'YOUR COLLECTION',title:'The Meme Museum.',figure:'',unit:'',body:`Observed transactions involving currently classified tokens. ${data.insights.unknown} of ${data.insights.eligible} observed mints remain unknown; a transaction can appear in multiple categories.`,drift:true},
     {label:'FAVORITE DEX VENUES',title:'Different routes. Your rhythm.',figure:'',unit:'',body:'DEX pool venues found in indexed records. A pool venue is not necessarily the app or aggregator used.',items:data.topVenues.map(item=>({id:item.dex,count:item.transactions,volumeUsd:item.volumeUsd,pricedRecords:item.pricedRecords,records:item.records,kind:'venue'}))},
     {label:'THE CALENDAR',title:'You showed up.',figure:data.activeDaysUtc.toLocaleString(),unit:'days with observed pool trades',body:'',calendar:true},
-    {label:'THE COINGECKO RECEIPT',title:'The year, itemized.',figure:'',unit:'',body:'Observed pool records, not a complete wallet history. Routed legs can include intermediary mints.',receipt:true},
+    {label:'THE COINGECKO RECEIPT',title:'Your year, itemized.',figure:'',unit:'',body:'Observed pool records, not a complete wallet history. Routed legs can include intermediary mints.',receipt:true},
     {label:'ACHIEVEMENTS',title:'Your legends.',figure:'',unit:'',body:'',legend:true},
     {label:'YOUR EDITION',title:'Your story, in the making.',figure:'',unit:'',body:`CoinGecko trade records · ${range} · fetched ${new Date(data.asOf).toUTCString()}. Profit and loss is not available for this period.`},
   ];
@@ -182,7 +184,7 @@ export default function WrappedView({address,period,replay=false}:{address:strin
     <div className="wrapped-top">
       <Link href={walletUrl} aria-label="Exit recap and return home">← Exit</Link>
       <span>SOLPRINT / {replay ? 'SAVED RECAP' : names[period].toUpperCase()}</span>
-      <button type="button" data-playback-control onClick={()=>setAutoplay(value=>!value)} disabled={chapter===FINAL} aria-label={autoplay ? "Pause automatic slide playback" : "Play automatic slide playback"}>{autoplay ? "Ⅱ PAUSE" : "▶ PLAY"}</button>
+      <div className="playback-controls"><RecapAudio/><button type="button" data-playback-control onClick={()=>setAutoplay(value=>!value)} disabled={chapter===FINAL} aria-label={autoplay ? "Pause automatic slide playback" : "Play automatic slide playback"}>{autoplay ? "Ⅱ PAUSE" : "▶ PLAY"}</button></div>
     </div>
     <div className="wrapped-progress" aria-label={`Chapter ${chapter+1} of ${slides.length}`}>{slides.map((_,index)=><span key={index} className={index<chapter ? 'filled' : ''}>{index===chapter && chapter!==FINAL && <span key={chapter} ref={progressRef} className="wrapped-progress-current"/>}{index===FINAL && chapter===FINAL && <span className="wrapped-progress-current is-complete"/>}</span>)}</div>
     <div className="wrapped-stage" ref={stageRef} onClick={event => {
@@ -207,7 +209,7 @@ export default function WrappedView({address,period,replay=false}:{address:strin
            return <li key={item.id}>
              <span className="card-confetti" aria-hidden="true"><i/><i/><i/><i/><i/></span>
              <span className="rank-index">{String(index+1).padStart(2,'0')}<span className="rank-type"> / {index === 0 && item.kind === 'token' ? 'MOST SEEN' : item.kind === 'venue' ? 'DEX POOL' : 'TOKEN'}</span></span>
-             <TokenAvatar imageUrl={meta?.imageUrl} label={meta?.symbol || item.id} size={58} />
+             <TokenAvatar imageUrl={item.kind === 'venue' ? venueLogo(item.id) : meta?.imageUrl} label={meta?.symbol || item.id} size={58} />
              <span className="rank-name">{meta?.coinId && meta.listing === 'verified'
                ? <a href={`https://www.coingecko.com/en/coins/${meta.coinId}`} target="_blank" rel="noreferrer">{meta.symbol || `${item.id.slice(0,8)}…`} ↗</a>
                : item.kind === 'venue' ? item.id.replaceAll('_',' ') : meta?.symbol || `${item.id.slice(0,8)}…`}
@@ -216,23 +218,23 @@ export default function WrappedView({address,period,replay=false}:{address:strin
              <strong>{item.count}<small>observed trade transactions</small></strong>
            </li>;
          }) : <li>No classified meme mints or venue records are available for this view.</li>}</ol>}
-          {slide.drift && <div className="recap-insight drift-grid">{(['meme','rwa'] as const).map(kind=><article key={kind}><span>{kind==='meme'?'MEMECOINS':'RWA'}</span><strong>{data.insights.categories[kind] ? data.insights.categories[kind].toLocaleString() : '—'}</strong><small>{data.insights.categories[kind] ? 'observed signatures · current classification' : 'No classified mints found in checked records'}</small></article>)}</div>}
+          {slide.drift && <div className="recap-insight drift-grid">{(['meme','rwa'] as const).map(kind=><article key={kind}><span>{kind==='meme'?'MEMECOINS':'RWA'}</span><strong>{data.insights.categories[kind] ? data.insights.categories[kind].toLocaleString() : '—'}</strong><small>{data.insights.categories[kind] ? 'observed transactions · current classification' : 'No classified mints found in checked records'}</small></article>)}</div>}
           {slide.gains && <div className="recap-insight pnl-extremes yearly-extremes"><div><span>TOP GAIN THIS YEAR</span><strong>Not available</strong></div><div><span>TOP LOSS THIS YEAR</span><strong>Not available</strong></div></div>}
-          {slide.receipt && <div className="recap-insight story-receipt"><div><span>SOLPRINT / TRADE RECEIPT</span><strong>{range}</strong></div><dl><div><dt>Trade signatures</dt><dd>{data.transactions.toLocaleString()}</dd></div><div><dt>Active days</dt><dd>{data.activeDaysUtc.toLocaleString()}</dd></div><div><dt>Non-quote mints</dt><dd>{data.insights.eligible.toLocaleString()}</dd></div><div><dt>Most-seen token</dt><dd>{data.topTraded[0] ? tokenLabel(data.tokenMetadata[data.topTraded[0].mint]?.name,data.tokenMetadata[data.topTraded[0].mint]?.symbol,data.topTraded[0].mint) : 'Unavailable'}</dd></div><div><dt>Top pool venue</dt><dd>{data.topVenues[0]?.dex.replaceAll('_',' ') || 'Unavailable'}</dd></div></dl><small>COINGECKO · {partial?'PARTIAL RETRIEVAL':'INDEXING COVERAGE UNKNOWN'} · AS OF {new Date(data.asOf).toUTCString()}</small></div>}
+          {slide.receipt && <div className="recap-insight story-receipt"><div><span>SOLPRINT / TRADE RECEIPT</span><strong>{range}</strong></div><dl><div><dt>Trade transactions</dt><dd>{data.transactions.toLocaleString()}</dd></div><div><dt>Active days</dt><dd>{data.activeDaysUtc.toLocaleString()}</dd></div><div><dt>Non-quote mints</dt><dd>{data.insights.eligible.toLocaleString()}</dd></div><div><dt>Most-seen token</dt><dd>{data.topTraded[0] ? tokenLabel(data.tokenMetadata[data.topTraded[0].mint]?.name,data.tokenMetadata[data.topTraded[0].mint]?.symbol,data.topTraded[0].mint) : 'Unavailable'}</dd></div><div><dt>Top pool venue</dt><dd>{data.topVenues[0]?.dex.replaceAll('_',' ') || 'Unavailable'}</dd></div></dl><small>COINGECKO · {partial?'PARTIAL RETRIEVAL':'SOME TRADES MAY BE MISSING'} · AS OF {new Date(data.asOf).toUTCString()}</small></div>}
           {slide.receipt && <ReceiptDownload data={data}/>}
           {slide.calendar && <ActivityCalendar start={data.requestedStart} end={data.requestedEnd} activity={data.dailyActivity} onInteract={()=>{}}/>}
         {slide.legend && <LegendReveal data={data} address={address} animate={ambient} />}
         {chapter !== FINAL && !slide.legend && slide.body && <p>{slide.body}</p>}
-        {slide.calendar && data.busiestHourUtc && <p className="busiest-hour">Most active observed hour: <strong>{String(data.busiestHourUtc.hour).padStart(2,'0')}:00–{String((data.busiestHourUtc.hour+1)%24).padStart(2,'0')}:00 UTC</strong> · {data.busiestHourUtc.transactions.toLocaleString()} distinct trade transactions. Partial data may change this result.</p>}
+        {slide.calendar && data.busiestHourUtc && <p className="busiest-hour">Most active observed hour: <strong>{String(data.busiestHourUtc.hour).padStart(2,'0')}:00–{String((data.busiestHourUtc.hour+1)%24).padStart(2,'0')}:00 UTC</strong> · {data.busiestHourUtc.transactions.toLocaleString()} observed transactions. Missing trades may change this result.</p>}
         {chapter === FINAL && <div className="story-evidence" onTouchStart={event=>event.stopPropagation()} onTouchEnd={event=>event.stopPropagation()}>
-          <section className="recap-overview"><span>YOUR YEAR / OBSERVED</span><h1>Your year, at a glance.</h1><div className="overview-grid"><div><strong>{data.transactions.toLocaleString()}</strong><small>trade signatures</small></div><div><strong>{data.activeDaysUtc.toLocaleString()}</strong><small>active days</small></div><div><strong>{data.insights.eligible.toLocaleString()}</strong><small>non-quote mints</small></div><div><strong>{data.legends.badges.filter(b=>b.status==='earned').length}</strong><small>achievements earned</small></div></div><p>Most-seen token: <b>{data.topTraded[0] ? data.tokenMetadata[data.topTraded[0].mint]?.symbol || `${data.topTraded[0].mint.slice(0,8)}…` : 'Unavailable'}</b> · Top DEX pool venue: <b>{data.topVenues[0]?.dex.replaceAll('_',' ') || 'Unavailable'}</b></p><small>{range} · {partial?'Partial retrieval':'Provider indexing coverage unknown'} · CoinGecko</small></section>
+          <section className="recap-overview"><span>YOUR YEAR / OBSERVED</span><h1>Your year, at a glance.</h1><div className="overview-grid"><div><strong>{data.transactions.toLocaleString()}</strong><small>observed trade transactions</small></div><div><strong>{data.activeDaysUtc.toLocaleString()}</strong><small>active days</small></div><div><strong>{data.insights.eligible.toLocaleString()}</strong><small>non-quote mints</small></div><div><strong>{data.legends.badges.filter(b=>b.status==='earned').length}</strong><small>achievements earned</small></div></div><p>Most-seen token: <b>{data.topTraded[0] ? data.tokenMetadata[data.topTraded[0].mint]?.symbol || `${data.topTraded[0].mint.slice(0,8)}…` : 'Unavailable'}</b> · Top DEX pool venue: <b>{data.topVenues[0]?.dex.replaceAll('_',' ') || 'Unavailable'}</b></p><small>{range} · {partial?'Some records unavailable':'Some trades may be missing'} · CoinGecko</small></section>
 
           {storageIssue && <p role="status">This recap could not be saved on this device.</p>}
           <ShareCard data={data} />
           {wallet && <p className="snapshot-link">Current holdings and balances are available on <a href={`https://solscan.io/account/${encodeURIComponent(address)}`} target="_blank" rel="noreferrer">Solscan ↗</a>.</p>}
 
           <details className="evidence-details"><summary>Data &amp; transaction evidence <span aria-hidden="true">+</span></summary>
-          <p>CoinGecko trade records · {range} · fetched {new Date(data.asOf).toUTCString()}. {partial ? 'Retrieval is partial.' : 'Provider coverage is unknown.'} PnL for this reporting period is unavailable; separately displayed all-time token estimates have unverified cost-basis and transfer coverage.</p>
+          <p>CoinGecko trade records · {range} · fetched {new Date(data.asOf).toUTCString()}. {partial ? 'Retrieval is partial.' : 'Some trades may be missing.'} PnL for this reporting period is unavailable; separately displayed all-time token estimates have unverified cost-basis and transfer coverage.</p>
           <p>Latest {data.recent.length} returned pool records. Multiple records may share a transaction; this is not a complete transaction history.</p>
           {data.recent.length > 0 ? <ul>{data.recent.map(trade=><li key={trade.id}>
             <span>{new Date(trade.timestamp).toUTCString()} · {trade.dex || 'Unknown pool venue'}</span>
@@ -243,7 +245,7 @@ export default function WrappedView({address,period,replay=false}:{address:strin
       </div>
     </div>
     <div className="wrapped-bottom">
-      <span>{range} · {partial ? 'PARTIAL RETRIEVAL' : 'PROVIDER COVERAGE UNKNOWN'} · COINGECKO · {chapter+1} / {slides.length}</span>
+      <span>{range} · {partial ? 'PARTIAL RETRIEVAL' : 'SOME TRADES MAY BE MISSING'} · COINGECKO · {chapter+1} / {slides.length}</span>
       <div><button type="button" onClick={()=>setAmbient(value=>!value)} aria-pressed={!ambient} aria-label={ambient?"Pause ambient artwork":"Resume ambient artwork"}>{ambient?"Motion on":"Motion off"}</button>{!slide.legend && !slide.receipt && <DownloadChapter chapter={chapter} range={range} partial={partial} slide={{...slide,figure:slide.gains?'Unavailable':slide.figure,unit:slide.gains?'Top gain and top loss this year':slide.unit,items:slide.drift?[{name:'Memecoins',count:data.insights.categories.meme},{name:'RWA',count:data.insights.categories.rwa}]:slide.items?.map(item=>({name:item.kind === 'venue' ? item.id.replaceAll('_',' ') : tokenLabel(data.tokenMetadata[item.id]?.name,data.tokenMetadata[item.id]?.symbol,item.id),count:item.count}))}} />}<button type="button" onClick={()=>go(FINAL-chapterRef.current)} disabled={chapter===FINAL}>Finale ↗</button><button type="button" onClick={()=>go(-1)} disabled={chapter===0} aria-label="Previous chapter">←</button><button type="button" onClick={()=>go(1)} disabled={chapter===FINAL} aria-label="Next chapter">→</button></div>
     </div>
   </main>;
