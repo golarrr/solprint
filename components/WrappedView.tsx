@@ -29,6 +29,7 @@ import type {WalletOverview} from '../lib/live-wallet';
 const names:Record<TradePeriod,string> = {week:'Last 7 days','30days':'Last 30 days',month:'Month to date',year:'Year to date',oneyear:'Last year'};
 const colors = ['ink','acid','paper','ink','violet','paper','ink','ink'];
 const FINAL = colors.length-1;
+const VISIBLE_CHAPTERS=[0,1,3,4,5,6,7];
 
 export default function WrappedView({address,period,replay=false}:{address:string;period:TradePeriod;replay?:boolean}) {
   const router = useRouter();
@@ -74,7 +75,8 @@ export default function WrappedView({address,period,replay=false}:{address:strin
   },[address,period,replay]);
 
   const go = useCallback((direction:number) => {
-    const next=Math.min(FINAL,Math.max(0,chapterRef.current+direction));
+    let next=Math.min(FINAL,Math.max(0,chapterRef.current+direction));
+    if(next===2)next=direction>0?3:1;
     if(next===chapterRef.current)return;
     chapterRef.current=next;
     directionRef.current=direction>0?1:-1;
@@ -195,7 +197,7 @@ export default function WrappedView({address,period,replay=false}:{address:strin
       <span>SOLPRINT / {replay ? 'SAVED RECAP' : names[period].toUpperCase()}</span>
       <div className="playback-controls"><RecapAudio/><button type="button" data-playback-control onClick={()=>setAutoplay(value=>!value)} disabled={chapter===FINAL} aria-label={autoplay ? "Pause automatic slide playback" : "Play automatic slide playback"}><svg viewBox="0 0 24 24" aria-hidden="true">{autoplay ? <path d="M8 5v14M16 5v14"/> : <path d="m9 5 10 7-10 7z"/>}</svg><span>Story {autoplay ? "pause" : "play"}</span></button></div>
     </div>
-    <div className="wrapped-progress" aria-label={`Chapter ${chapter+1} of ${slides.length}`}>{slides.map((_,index)=><span key={index} className={index<chapter ? 'filled' : ''}>{index===chapter && chapter!==FINAL && <span key={chapter} ref={progressRef} className="wrapped-progress-current"/>}{index===FINAL && chapter===FINAL && <span className="wrapped-progress-current is-complete"/>}</span>)}</div>
+    <div className="wrapped-progress" aria-label={`Chapter ${VISIBLE_CHAPTERS.indexOf(chapter)+1} of ${VISIBLE_CHAPTERS.length}`}>{VISIBLE_CHAPTERS.map(index=><span key={index} className={index<chapter ? 'filled' : ''}>{index===chapter && chapter!==FINAL && <span key={chapter} ref={progressRef} className="wrapped-progress-current"/>}{index===FINAL && chapter===FINAL && <span className="wrapped-progress-current is-complete"/>}</span>)}</div>
     <div className="wrapped-stage" ref={stageRef} onClick={event => {
        if (ignoreClick.current) {ignoreClick.current=false;return;}
        if (event.target instanceof Element && event.target.closest('button,a,.wrapped-ranking,.activity-calendar,.story-evidence,.legend-reveal,.recap-insight')) return;
@@ -232,7 +234,7 @@ export default function WrappedView({address,period,replay=false}:{address:strin
           {slide.receipt && <div className="recap-insight story-receipt"><div><span>SOLPRINT / TRADE RECEIPT</span><strong>{range}</strong></div><dl><div><dt>Trade transactions</dt><dd>{data.transactions.toLocaleString()}</dd></div><div><dt>Active days</dt><dd>{data.activeDaysUtc.toLocaleString()}</dd></div><div><dt>Non-quote mints</dt><dd>{data.insights.eligible.toLocaleString()}</dd></div><div><dt>Most-seen token</dt><dd>{data.topTraded[0] ? tokenLabel(data.tokenMetadata[data.topTraded[0].mint]?.name,data.tokenMetadata[data.topTraded[0].mint]?.symbol,data.topTraded[0].mint) : 'Unavailable'}</dd></div><div><dt>Top pool venue</dt><dd>{data.topVenues[0]?.dex.replaceAll('_',' ') || 'Unavailable'}</dd></div></dl><small>COINGECKO · {partial?'PARTIAL RETRIEVAL':'SOME TRADES MAY BE MISSING'} · AS OF {new Date(data.asOf).toUTCString()}</small></div>}
           {slide.receipt && <ReceiptDownload data={data}/>}
           {slide.calendar && <ActivityCalendar start={data.requestedStart} end={data.requestedEnd} activity={data.dailyActivity} onInteract={()=>{}}/>}
-        {slide.legend && <LegendReveal data={data} address={address} animate={ambient} />}
+        {slide.legend && <LegendReveal data={data} wallet={wallet} address={address} animate={ambient} />}
         {chapter !== FINAL && !slide.legend && slide.body && <p>{slide.body}</p>}
         {slide.calendar && data.busiestHourUtc && <p className="busiest-hour">Most active observed hour: <strong>{String(data.busiestHourUtc.hour).padStart(2,'0')}:00–{String((data.busiestHourUtc.hour+1)%24).padStart(2,'0')}:00 UTC</strong> · {data.busiestHourUtc.transactions.toLocaleString()} observed transactions. Missing trades may change this result.</p>}
         {chapter === FINAL && <div className="story-evidence" onTouchStart={event=>event.stopPropagation()} onTouchEnd={event=>event.stopPropagation()}>
@@ -254,7 +256,7 @@ export default function WrappedView({address,period,replay=false}:{address:strin
       </div>
     </div>
     <div className="wrapped-bottom">
-      <span>{range} · {partial ? 'PARTIAL RETRIEVAL' : 'SOME TRADES MAY BE MISSING'} · COINGECKO · {chapter+1} / {slides.length}</span>
+      <span>{range} · {partial ? 'PARTIAL RETRIEVAL' : 'SOME TRADES MAY BE MISSING'} · COINGECKO · {VISIBLE_CHAPTERS.indexOf(chapter)+1} / {VISIBLE_CHAPTERS.length}</span>
       <div><button type="button" onClick={()=>setAmbient(value=>!value)} aria-pressed={!ambient} aria-label={ambient?"Pause ambient artwork":"Resume ambient artwork"}>{ambient?"Motion on":"Motion off"}</button>{!slide.legend && !slide.receipt && <DownloadChapter chapter={chapter} range={range} partial={partial} slide={{...slide,figure:slide.gains?'Unavailable':slide.figure,unit:slide.gains?'Top gain and top loss this year':slide.unit,items:slide.drift?[{name:'Memecoins',count:data.insights.categories.meme},{name:'RWA',count:data.insights.categories.rwa}]:slide.items?.map(item=>({name:item.kind === 'venue' ? item.id.replaceAll('_',' ') : tokenLabel(data.tokenMetadata[item.id]?.name,data.tokenMetadata[item.id]?.symbol,item.id),count:item.count}))}} />}<button type="button" onClick={()=>go(FINAL-chapterRef.current)} disabled={chapter===FINAL}>Finale ↗</button><button type="button" onClick={()=>go(-1)} disabled={chapter===0} aria-label="Previous chapter">←</button><button type="button" onClick={()=>go(1)} disabled={chapter===FINAL} aria-label="Next chapter">→</button></div>
     </div>
   </main>;

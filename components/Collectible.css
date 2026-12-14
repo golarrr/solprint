@@ -50,3 +50,29 @@
 @media(max-width:480px){.legend-atelier .legend-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.legend-atelier .legend-tile:last-child{grid-column:1/-1;min-height:160px;display:grid;grid-template-columns:1fr 1fr}.legend-atelier .legend-tile:last-child .legend-tile-art{grid-row:1/4;grid-column:1}.legend-atelier .legend-tile:last-child .legend-card-number{grid-column:2}.legend-atelier .legend-tile:last-child .legend-tile-name{grid-column:2}.legend-atelier .legend-tile:last-child .legend-tile-status{grid-column:2}.legend-atelier .legend-tile-name{font-size:16px}.legend-atelier .legend-selected{display:block}.legend-atelier .legend-counter{font-size:26px}.wrapped-final .print-studio .share-content h1{font-size:clamp(38px,11vw,60px)}}
 @media(prefers-reduced-motion:reduce){.legend-atelier .legend-tile{transition:none}}
 @media(max-width:600px){.legend-atelier .legend-collection-heading{display:block}.legend-atelier .legend-counter{display:block;margin-top:14px}.wrapped-copy .legend-atelier.legend-reveal h2{font-size:clamp(30px,8.5vw,44px);overflow-wrap:normal}.wrapped-copy .legend-atelier.legend-reveal .legend-quip{font:400 14px/1.5 var(--body,sans-serif);color:#c6c3b7}.legend-atelier .legend-tile-art svg{filter:none}}
+
+/* The selected achievement owns its details; cards remain easy to scan. */
+.legend-atelier .legend-grid{gap:12px;align-items:stretch}
+.legend-atelier .legend-tile{min-height:250px;padding:16px;transform:none!important;box-shadow:none;border-radius:8px}
+.legend-atelier .legend-tile::before{inset:7px;border-radius:4px}
+.legend-atelier .legend-tile.is-selected{outline:2px solid #f4eee2;outline-offset:4px;transform:translateY(-5px)!important}
+.legend-atelier .legend-tile-art{height:138px}
+.legend-atelier .legend-tile-art svg{height:100px;width:100px}
+.legend-atelier .legend-card-number{font-size:10px;opacity:.72}
+.legend-atelier .legend-tile-name{font-size:clamp(16px,1.25vw,21px);line-height:1.08}
+.legend-atelier .legend-tile-status{font-size:10px;letter-spacing:.04em}
+.legend-atelier .legend-selected{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,1fr);align-items:start;gap:24px;border-top:1px solid #55534d;margin-top:30px;padding-top:22px}
+.legend-atelier .legend-selected-copy{display:flex;flex-direction:column;gap:7px;color:#c6c3b7;line-height:1.5}
+.legend-atelier .legend-selected-label{font:10px/1.4 var(--mono,monospace);letter-spacing:.1em;color:#aaa9a2}
+.legend-atelier .legend-selected-copy strong{font:800 24px/1.1 var(--display,sans-serif);color:#f0eddf}
+.legend-atelier .legend-selected details{width:100%;min-width:0}
+.legend-atelier .legend-selected summary{display:flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid #77766d;border-radius:4px;color:#f0eddf;font-size:13px;cursor:pointer}
+.legend-atelier .legend-selected summary::after{content:'+';margin-left:auto;color:#dfff00;font-size:20px}
+.legend-atelier .legend-selected details[open] summary::after{content:'−'}
+.legend-atelier .legend-selected details p,.legend-atelier .legend-selected details a{font:13px/1.6 var(--body,sans-serif)}
+.legend-atelier .legend-selected details p{margin:14px 0;color:#cbc9c0}
+.legend-atelier .legend-selected details a{display:inline-block;margin:0 12px 8px 0;color:#14f195;overflow-wrap:anywhere}
+.legend-atelier .legend-footer{border-top:1px solid #55534d;padding-top:16px}
+@media(max-width:900px){.legend-atelier .legend-tile{min-height:220px}.legend-atelier .legend-tile-art{height:115px}}
+@media(max-width:600px){.legend-atelier .legend-selected{grid-template-columns:1fr;gap:14px}.legend-atelier .legend-tile{min-height:190px}.legend-atelier .legend-tile:last-child{min-height:160px}.legend-atelier .legend-tile-art svg{width:82px;height:82px}.legend-atelier .legend-actions{display:flex;flex-wrap:wrap;gap:12px}}
+.legend-atelier .legend-selected-fact{font:13px/1.5 var(--body,sans-serif);color:#aeadab;max-width:55ch}
