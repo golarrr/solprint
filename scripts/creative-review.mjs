@@ -50,6 +50,12 @@ async function fixture(){
   await play.click();report.interactions.resume=(await play.getAttribute('aria-label')).includes('Pause');
   for(let i=0;i<6;i++){await page.keyboard.press(i%2?'ArrowLeft':'ArrowRight');await page.waitForTimeout(70);}await page.waitForTimeout(1000);report.interactions.rapidNavigationVisible=await page.locator('.wrapped-stage').isVisible();
   await page.close();
+  const motionPage=await browser.newPage({viewport:{width:390,height:844}});await motionPage.route('**/api/wallet/**',r=>r.request().url().includes('/history')?r.fulfill({json:data}):r.fulfill({status:503,json:{}}));
+  await motionPage.goto(`${origin}/wrapped/${address}?period=oneyear`,{waitUntil:'domcontentloaded'});await motionPage.locator('.wrapped-stage').waitFor();
+  const motionPlay=motionPage.locator('button[data-playback-control][aria-label*="automatic slide playback"]');if((await motionPlay.getAttribute('aria-label'))?.includes('Pause'))await motionPlay.click();
+  await motionPage.getByRole('button',{name:'Next chapter',exact:true}).click();await motionPage.locator('.wrapped-ranking .token-avatar').first().waitFor();await motionPage.waitForTimeout(1400);
+  const avatar=motionPage.locator('.wrapped-ranking .token-avatar').first(),transform=()=>avatar.evaluate(e=>getComputedStyle(e).transform);const before=await transform();await motionPage.waitForTimeout(800);const moving=await transform();
+  await motionPage.getByRole('button',{name:'Pause ambient artwork'}).click();const pausedTransform=await transform();await motionPage.waitForTimeout(800);report.interactions.tokenAmbientMoves=before!==moving;report.interactions.tokenAmbientPauses=pausedTransform===await transform();await motionPage.close();
   const reduced=await browser.newPage({reducedMotion:'reduce',viewport:{width:390,height:844}});await reduced.route('**/api/wallet/**',r=>r.request().url().includes('/history')?r.fulfill({json:data}):r.fulfill({status:503,json:{}}));await reduced.goto(`${origin}/wrapped/${address}?period=oneyear`,{waitUntil:"domcontentloaded"});await reduced.locator('.wrapped-stage').waitFor();report.interactions.reducedDefaultPaused=(await reduced.locator('button[data-playback-control][aria-label*="automatic slide playback"]').getAttribute('aria-label')).includes('Play');await reduced.screenshot({path:path.join(dir,'reduced-motion-390.png'),fullPage:true});await reduced.close();
  }
 

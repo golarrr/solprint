@@ -126,7 +126,7 @@ export default function WrappedView({address,period,replay=false}:{address:strin
       const timeline=gsap.timeline({defaults:{ease:'storyReveal'}});
       timeline.fromTo(root,{xPercent:directionRef.current*5,opacity:0},{xPercent:0,opacity:1,duration:.65},0);
       const title=root.querySelectorAll('.story-title-word');
-      if(title.length)timeline.from(title,{yPercent:110,rotation:chapter===1?-6:0,duration:1,stagger:.06},.06);
+      if(title.length)timeline.from(title,{yPercent:chapter===1?65:110,rotation:0,duration:1,stagger:.06},.06);
       const count=root.querySelector<HTMLElement>('.story-count');
       if(count){
         const end=Number(count.dataset.count),formatter=new Intl.NumberFormat('en-US');
@@ -139,9 +139,10 @@ export default function WrappedView({address,period,replay=false}:{address:strin
         }},.2);
       }
       const rows=root.querySelectorAll('.wrapped-ranking li,.drift-grid article,.legend-tile');
-      if(rows.length)timeline.from(rows,{x:chapter===3?80:0,y:chapter===3?0:45,opacity:0,duration:.85,stagger:.12},.2);
+      if(rows.length)timeline.from(rows,{x:chapter===3?80:chapter===1?24:0,y:chapter===3||chapter===1?0:45,opacity:0,duration:chapter===1?1:.85,stagger:.12},.2);
       const art=root.querySelector('.chapter-art');
       if(art)timeline.from(art,{scale:chapter===0?.8:1,y:chapter===2?60:0,opacity:0,duration:1.35},.05);
+      if(chapter===1)timeline.from('.token-art-item',{y:30,opacity:0,duration:1.05,stagger:.14,ease:'power3.out'},.28);
       const receipt=root.querySelector('.story-receipt');
       if(receipt)timeline.from(receipt,{y:-80,rotation:-4,opacity:0,duration:1.1},.12);
       const calendar=root.querySelector('.activity-calendar');
@@ -152,6 +153,21 @@ export default function WrappedView({address,period,replay=false}:{address:strin
     },root);
     return()=>context.revert();
   },[data,chapter,reducedMotion]);
+
+  useEffect(()=>{
+    const root=stageRef.current;
+    if(!data || !root || chapter!==1 || !ambient || reducedMotion)return;
+    const ctx=gsap.context(()=>{
+      const avatars=gsap.utils.toArray<HTMLElement>('.wrapped-ranking .token-avatar');
+      const tweens=avatars.map((avatar,index)=>gsap.to(avatar,{y:-3,duration:2.8+index*.35,ease:'sine.inOut',repeat:-1,yoyo:true,paused:true}));
+      let visible=false;
+      const update=()=>tweens.forEach(tween=>document.hidden||!visible?tween.pause():tween.resume());
+      const observer=new IntersectionObserver(entries=>{visible=entries[0]?.isIntersecting ?? false;update();},{threshold:.1});
+      observer.observe(root);document.addEventListener('visibilitychange',update);
+      return()=>{observer.disconnect();document.removeEventListener('visibilitychange',update);};
+    },root);
+    return()=>ctx.revert();
+  },[data,chapter,ambient,reducedMotion]);
 
   useEffect(()=>{
     const root=stageRef.current;

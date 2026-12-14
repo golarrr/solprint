@@ -18,7 +18,11 @@ export default function RecapAtmosphere({chapter,data,animate=true}:{chapter:num
    const ctx=gsap.context(()=>{
     const loops=gsap.timeline({repeat:-1,yoyo:true,paused:true});
     if(chapter===0)loops.to('.year-art-lines i',{opacity:.35,stagger:.08,duration:1.6,ease:'sine.inOut'},0);
-    if(chapter===1)loops.to('.token-art-item',{y:-8,stagger:.4,duration:3,ease:'sine.inOut'},0);
+    if(chapter===1){
+     gsap.utils.toArray<HTMLElement>('.token-art-float').forEach((item,index)=>{
+      loops.add(gsap.fromTo(item,{y:0,rotation:index===1?1:-1},{y:index===1?-7:-10,rotation:index===1?-1:1,duration:3.2+index*.45,ease:'sine.inOut',repeat:-1,yoyo:true}),0);
+     });
+    }
     if(chapter===4)loops.to('.calendar-watermark',{rotation:4,y:12,duration:9,ease:'sine.inOut'},0);
     if(chapter===2)loops.to('.museum-object',{y:-12,rotation:5,stagger:.3,duration:3.5,ease:'sine.inOut'},0);
 
@@ -37,7 +41,7 @@ export default function RecapAtmosphere({chapter,data,animate=true}:{chapter:num
  const museum=data.insights.memeMints.slice(0,3);
  return <div ref={root} className={`chapter-art chapter-art-${chapter}`} aria-hidden="true">
   {chapter===0 && <div className="year-art"><span>ONE WALLET</span><strong>A YEAR<br/>IN MOTION<span>.</span></strong><div className="year-art-lines">{Array.from({length:12},(_,i)=><i key={i}/>)}</div><small>EVERY WALLET HAS A STORY</small></div>}
-  {chapter===1 && <div className="token-art">{data.topTraded.slice(0,3).map((token,i)=><div className="token-art-item" key={token.mint}><span>0{i+1}</span><TokenAvatar imageUrl={data.tokenMetadata[token.mint]?.imageUrl} label={data.tokenMetadata[token.mint]?.symbol||'?'} size={96}/><b>{data.tokenMetadata[token.mint]?.symbol || token.mint.slice(0,6)}</b></div>)}</div>}
+  {chapter===1 && <div className="token-art">{data.topTraded.slice(0,3).map((token,i)=><div className="token-art-item" key={token.mint}><div className="token-art-float"><span>0{i+1}</span><TokenAvatar imageUrl={data.tokenMetadata[token.mint]?.imageUrl} label={data.tokenMetadata[token.mint]?.symbol||'?'} size={96}/><b>{data.tokenMetadata[token.mint]?.symbol || token.mint.slice(0,6)}</b></div></div>)}</div>}
   {chapter===2 && <div className="museum-gallery">{(museum.length?museum:[null]).map(token=><div className="museum-exhibit" key={token?.mint || 'empty'}><div className="museum-object">{token?<TokenAvatar imageUrl={data.tokenMetadata[token.mint]?.imageUrl} label={data.tokenMetadata[token.mint]?.symbol||'?'} size={110}/>:<span>?</span>}</div><div className="museum-plinth"/><span className="museum-caption">{token?tokenLabel(data.tokenMetadata[token.mint]?.name,data.tokenMetadata[token.mint]?.symbol,token.mint):'No classified meme tokens found'}<small>{token?`${token.transactions} observed trades`:'Some tokens could not be classified'}</small></span></div>)}</div>}
   {chapter===3 && data.topVenues[0] && <div className="venue-feature"><span>YOUR MOST VISITED POOL VENUE</span><TokenAvatar imageUrl={venueLogo(data.topVenues[0].dex)} label={data.topVenues[0].dex} size={180}/><strong>{data.topVenues[0].dex.replaceAll('_',' ').replaceAll('-',' ')}</strong></div>}
   {chapter===4 && <div className="calendar-watermark">SHOWED<br/>UP.</div>}

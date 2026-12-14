@@ -76,3 +76,8 @@
 @media(max-width:600px){.wrapped-top .playback-controls .recap-audio-button{width:44px}}
 .wrapped-top .playback-controls .recap-audio,.wrapped-top .playback-controls button{color:var(--wrap-fg)}
 .wrapped-top .playback-controls button:hover{color:var(--wrap-fg)}
+/* Keep the entrance and the living artwork on separate transform layers. */
+.token-art-item{padding:0;display:block;border:0;min-height:0}
+.token-art-float{min-height:190px;padding:16px;display:flex;flex-direction:column;gap:12px;align-items:center;border:1px solid #2225}
+.token-art-float>span:first-child{align-self:flex-start;font:11px var(--story-mono)}
+@media(max-width:760px){.token-art-float{min-height:130px;padding:8px;gap:6px}}
