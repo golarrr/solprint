@@ -4,6 +4,7 @@
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-14",
   "compatibility_flags": ["nodejs_compat"],
+  "vars": {"COINGECKO_PLAN": "pro"},
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
