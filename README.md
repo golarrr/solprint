@@ -8,7 +8,7 @@ Older implementation notes below are retained as a development history; the curr
 
 ## Run locally
 
-Requires Node.js 20.9+.
+Use Node.js 24.22.1 (see `.node-version`); Wrangler requires Node.js 22.19 or newer.
 
 ```sh
 npm install
@@ -19,6 +19,14 @@ npm run dev
 Configure `COINGECKO_PLAN=demo` **or** `pro` and `COINGECKO_API_KEY` in `.env.local` or deployment secrets. The two plans use different base URLs and headers; choose the actual plan in the dashboard, not the prefix of the key. Set `SOLANA_RPC_URL` to the primary HTTPS mainnet provider and `SOLANA_RPC_FALLBACK_URL` to a second HTTPS provider. When omitted, each defaults to Solana public RPC. One failed RPC request is retried once against the fallback, and the UI discloses when failover was used; data from different providers may be read at different finalized slots. Plain HTTP RPC URLs are rejected. Never commit `.env.local` or paste keys into chat. Rotate any key disclosed in a chat or other public location.
 
 Run `node --env-file=.env.local scripts/coingecko-smoke.mjs` for a server-side SOL price check. Use `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` for validation.
+
+## Cloudflare Workers
+
+The full-stack app uses OpenNext on Cloudflare Workers. In Workers Builds, set the build command to `npx opennextjs-cloudflare build` and the deploy command to `npx wrangler deploy`. Set `COINGECKO_API_KEY` as an encrypted Worker secret and `COINGECKO_PLAN=pro` as a runtime variable; the recap requires the CoinGecko Pro/Analyst wallet-trades entitlement. Configure the optional Solana RPC URLs and Helius key as secrets when used. Configure both preview and production environments as needed. Never commit `.dev.vars` or copy credentials into the browser.
+
+For a local Workers-runtime check, place the required variables in an ignored `.dev.vars`, then run `npm run cf:build` followed by `npm run cf:preview`. Production Next.js output must stay at `.next`, which OpenNext reads; the dev server uses `.next-dev` to keep the two builds separate. `wrangler.jsonc` binds `.open-next/worker.js` and `.open-next/assets` with `nodejs_compat`. No R2 cache is configured. A local OpenNext preview using Node 24.22.1 returned 200 for the landing page, recap route and all three live wallet API routes; invalid addresses returned 400. This does not validate a public deployment or every upstream coverage case.
+
+The `IMAGES` binding supports Next.js image optimization; Cloudflare Images usage may incur charges. The Worker name in `wrangler.jsonc` is `solprint`; change it if deploying to a differently named Worker.
 
 ## Data and limitations
 

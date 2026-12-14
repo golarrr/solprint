@@ -8,6 +8,10 @@ AGENTS.md
 docs/blueprint/
 
 .next-build
+.next-dev
+.open-next
+.wrangler
+.dev.vars*
 
 .impeccable/config.local.json
 .impeccable/hook.cache.json
