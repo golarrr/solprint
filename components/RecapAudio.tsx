@@ -1,19 +1,20 @@
 'use client';
 import {useEffect,useState} from 'react';
-import {subscribeRecapAudio,toggleRecapAudio,pauseRecapAudioForBackground,resumeRecapAudioFromBackground,stopRecapAudio} from '../lib/recap-audio';
+import {subscribeRecapAudio,toggleRecapAudio,pauseRecapAudioForBackground,resumeRecapAudioFromBackground,stopRecapAudio,startRecapAudioIfIdle} from '../lib/recap-audio';
 import './RecapAudio.css';
 
 let stopTimer:ReturnType<typeof setTimeout>|undefined;
 
-export default function RecapAudio() {
+export default function RecapAudio({autoStart=false}:{autoStart?:boolean}) {
  const [state,setState]=useState('idle');
  useEffect(()=>{
   if(stopTimer) clearTimeout(stopTimer);
   const unsubscribe=subscribeRecapAudio(setState);
+  if(autoStart)startRecapAudioIfIdle();
   const visibility=()=>{if(document.hidden)pauseRecapAudioForBackground();else void resumeRecapAudioFromBackground();};
   document.addEventListener('visibilitychange',visibility);
   return ()=>{document.removeEventListener('visibilitychange',visibility);unsubscribe();stopTimer=setTimeout(stopRecapAudio,0);};
- },[]);
+ },[autoStart]);
  const playing=state==='playing';
  const label=playing?'Mute music':state==='muted'?'Unmute music':'Play music';
  return <div className="recap-audio" data-playback-control>

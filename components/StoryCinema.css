@@ -81,3 +81,21 @@
 .token-art-float{min-height:190px;padding:16px;display:flex;flex-direction:column;gap:12px;align-items:center;border:1px solid #2225}
 .token-art-float>span:first-child{align-self:flex-start;font:11px var(--story-mono)}
 @media(max-width:760px){.token-art-float{min-height:130px;padding:8px;gap:6px}}
+
+/* Keep the full count together and give the illustration its own space on phones. */
+@media(max-width:760px){
+ .wrapped-figure{min-width:0;max-width:100%;flex-direction:column;align-items:flex-start;gap:8px}
+ .wrapped-figure .story-figure-value{display:block;max-width:100%;white-space:nowrap;font-size:min(1em,calc(82vw / var(--figure-chars, 3)))}
+ .wrapped-chapter-0 .wrapped-figure{gap:8px;align-items:flex-start}
+ .wrapped-chapter-0 .wrapped-figure small{min-width:0;max-width:none}
+ .chapter-art-0{height:165px;overflow:hidden;opacity:.55}
+ .chapter-art-0 .year-art{width:100%}
+ .chapter-art-0 .year-art strong{font-size:clamp(19px,5vw,28px);margin:12px 0}
+ .wrapped-player{padding-bottom:max(18px,env(safe-area-inset-bottom))}
+ .wrapped-player .wrapped-bottom{position:sticky;inset:auto 0 0;padding:10px 0 max(12px,env(safe-area-inset-bottom))}
+ .wrapped-chapter-4 .chapter-art-4,.wrapped-chapter-5 .chapter-art-5{display:none}
+ .wrapped-chapter-4 .wrapped-figure{margin-bottom:16px}
+ .wrapped-chapter-4 .activity-calendar{padding-top:0}
+ .wrapped-chapter-5 h1{font-size:clamp(29px,7.8vw,48px);max-width:100%}
+ .wrapped-chapter-5 .story-receipt{transform:none;width:100%;max-width:100%}
+}

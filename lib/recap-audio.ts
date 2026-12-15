@@ -5,6 +5,7 @@ let audio:HTMLAudioElement|null=null;
 let state:AudioState='idle';
 let fade=0;
 let wantsPlayback=false;
+let starting:Promise<void>|null=null;
 const listeners=new Set<(state:AudioState)=>void>();
 function publish(next:AudioState) {state=next;for(const listener of listeners) listener(next);}
 function player() {
@@ -18,9 +19,12 @@ function fadeIn(track:HTMLAudioElement) {
 }
 export function subscribeRecapAudio(listener:(value:AudioState)=>void) {listeners.add(listener);listener(state);return ()=>{listeners.delete(listener);};}
 export async function startRecapAudio() {
+ if(starting)return starting;
  const track=player();wantsPlayback=true;track.muted=false;
- try {await track.play();fadeIn(track);publish('playing');} catch {publish('blocked');}
+ starting=(async()=>{try {await track.play();if(!wantsPlayback){track.pause();return;}fadeIn(track);publish('playing');} catch {if(wantsPlayback)publish('blocked');} finally {starting=null;}})();
+ return starting;
 }
+export function startRecapAudioIfIdle() {if(state==='idle' && !starting)void startRecapAudio();}
 export async function toggleRecapAudio() {
  const track=player();
  if(!track.paused && !track.muted){track.muted=true;cancelAnimationFrame(fade);publish('muted');return;}

@@ -18,11 +18,8 @@ export default function RecapAtmosphere({chapter,data,animate=true}:{chapter:num
    const ctx=gsap.context(()=>{
     const loops=gsap.timeline({repeat:-1,yoyo:true,paused:true});
     if(chapter===0)loops.to('.year-art-lines i',{opacity:.35,stagger:.08,duration:1.6,ease:'sine.inOut'},0);
-    if(chapter===1){
-     gsap.utils.toArray<HTMLElement>('.token-art-float').forEach((item,index)=>{
-      loops.add(gsap.fromTo(item,{y:0,rotation:index===1?1:-1},{y:index===1?-7:-10,rotation:index===1?-1:1,duration:3.2+index*.45,ease:'sine.inOut',repeat:-1,yoyo:true}),0);
-     });
-    }
+    if(chapter===1 && window.matchMedia('(min-width: 761px)').matches)
+     loops.to('.token-art-float',{y:-8,duration:3.5,stagger:.2,ease:'sine.inOut'},0);
     if(chapter===4)loops.to('.calendar-watermark',{rotation:4,y:12,duration:9,ease:'sine.inOut'},0);
     if(chapter===2)loops.to('.museum-object',{y:-12,rotation:5,stagger:.3,duration:3.5,ease:'sine.inOut'},0);
 

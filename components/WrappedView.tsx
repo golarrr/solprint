@@ -3,6 +3,7 @@ import {tokenLabel} from '../lib/token-label';
 import {venueLogo} from '../lib/venue-logo';
 
 import {useCallback,useEffect,useRef,useState} from 'react';
+import type {CSSProperties} from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import TokenAvatar from './TokenAvatar';
@@ -48,6 +49,7 @@ export default function WrappedView({address,period,replay=false}:{address:strin
   const ignoreClick = useRef(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const navigationRef = useRef<gsap.core.Tween|null>(null);
+  const revealRef = useRef<gsap.core.Timeline|null>(null);
   const chapterRef = useRef(0);
   const directionRef = useRef(1);
   const rankingRef = useRef<HTMLOListElement>(null);
@@ -82,9 +84,10 @@ export default function WrappedView({address,period,replay=false}:{address:strin
     directionRef.current=direction>0?1:-1;
     playbackTween.current?.pause();
     navigationRef.current?.kill();
+    revealRef.current?.progress(1).kill();
     const root=stageRef.current;
     if(!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches){setChapter(next);return;}
-    navigationRef.current=gsap.to(root,{xPercent:-directionRef.current*4,opacity:0,duration:.22,ease:'power2.in',onComplete:()=>{gsap.set(root,{opacity:1,xPercent:0});setChapter(next);}});
+    navigationRef.current=gsap.to(root,{xPercent:-directionRef.current*3,opacity:0,duration:.28,ease:'power2.inOut',onComplete:()=>{gsap.set(root,{opacity:1,xPercent:0});setChapter(next);}});
   },[]);
   useEffect(()=>()=>{navigationRef.current?.kill();},[]);
 
@@ -124,9 +127,15 @@ export default function WrappedView({address,period,replay=false}:{address:strin
       gsap.set(root,{xPercent:0,opacity:1});
       if(reducedMotion)return;
       const timeline=gsap.timeline({defaults:{ease:'storyReveal'}});
-      timeline.fromTo(root,{xPercent:directionRef.current*5,opacity:0},{xPercent:0,opacity:1,duration:.65},0);
+      revealRef.current=timeline;
+      timeline.addLabel('arrival',0).addLabel('story',.1).addLabel('details',.28);
+      timeline.fromTo(root,{xPercent:directionRef.current*3,opacity:0},{xPercent:0,opacity:1,duration:.55},'arrival');
       const title=root.querySelectorAll('.story-title-word');
-      if(title.length)timeline.from(title,{yPercent:chapter===1?65:110,rotation:0,duration:1,stagger:.06},.06);
+      if(title.length)timeline.from(title,{yPercent:chapter===1?60:100,duration:.82,stagger:.055},'story');
+      const label=root.querySelector('.wrapped-label');
+      if(label)timeline.from(label,{y:8,opacity:0,duration:.5},'arrival');
+      const details=root.querySelectorAll('.wrapped-figure small,.wrapped-copy > p');
+      if(details.length)timeline.from(details,{y:10,opacity:0,duration:.65,stagger:.07},'details');
       const count=root.querySelector<HTMLElement>('.story-count');
       if(count){
         const end=Number(count.dataset.count),formatter=new Intl.NumberFormat('en-US');
@@ -139,7 +148,7 @@ export default function WrappedView({address,period,replay=false}:{address:strin
         }},.2);
       }
       const rows=root.querySelectorAll('.wrapped-ranking li,.drift-grid article,.legend-tile');
-      if(rows.length)timeline.from(rows,{x:chapter===3?80:chapter===1?24:0,y:chapter===3||chapter===1?0:45,opacity:0,duration:chapter===1?1:.85,stagger:.12},.2);
+      if(rows.length)timeline.from(rows,{x:chapter===3?45:0,y:chapter===1?12:chapter===3?0:30,opacity:0,duration:chapter===1?.65:.85,stagger:.1},.2);
       const art=root.querySelector('.chapter-art');
       if(art)timeline.from(art,{scale:chapter===0?.8:1,y:chapter===2?60:0,opacity:0,duration:1.35},.05);
       if(chapter===1)timeline.from('.token-art-item',{y:30,opacity:0,duration:1.05,stagger:.14,ease:'power3.out'},.28);
@@ -149,25 +158,10 @@ export default function WrappedView({address,period,replay=false}:{address:strin
       if(calendar)timeline.from(calendar,{y:35,opacity:0,duration:.9},.3);
       const visibility=()=>document.hidden?timeline.pause():timeline.resume();
       document.addEventListener('visibilitychange',visibility);
-      return()=>{document.removeEventListener('visibilitychange',visibility);if(count)count.textContent=Number(count.dataset.count).toLocaleString('en-US');};
+      return()=>{document.removeEventListener('visibilitychange',visibility);if(revealRef.current===timeline)revealRef.current=null;if(count)count.textContent=Number(count.dataset.count).toLocaleString('en-US');};
     },root);
     return()=>context.revert();
   },[data,chapter,reducedMotion]);
-
-  useEffect(()=>{
-    const root=stageRef.current;
-    if(!data || !root || chapter!==1 || !ambient || reducedMotion)return;
-    const ctx=gsap.context(()=>{
-      const avatars=gsap.utils.toArray<HTMLElement>('.wrapped-ranking .token-avatar');
-      const tweens=avatars.map((avatar,index)=>gsap.to(avatar,{y:-3,duration:2.8+index*.35,ease:'sine.inOut',repeat:-1,yoyo:true,paused:true}));
-      let visible=false;
-      const update=()=>tweens.forEach(tween=>document.hidden||!visible?tween.pause():tween.resume());
-      const observer=new IntersectionObserver(entries=>{visible=entries[0]?.isIntersecting ?? false;update();},{threshold:.1});
-      observer.observe(root);document.addEventListener('visibilitychange',update);
-      return()=>{observer.disconnect();document.removeEventListener('visibilitychange',update);};
-    },root);
-    return()=>ctx.revert();
-  },[data,chapter,ambient,reducedMotion]);
 
   useEffect(()=>{
     const root=stageRef.current;
@@ -183,6 +177,7 @@ export default function WrappedView({address,period,replay=false}:{address:strin
     <Image src="/brand/lockup-ink.svg" alt="SOLPRINT" width={550} height={110}/>
     <h1>{error ? 'This edition could not be printed.' : 'Setting the type.'}</h1>
     {error ? <p role="alert">{error}</p> : <GekkoLoading detail={`Reading CoinGecko trade records for ${names[period].toLowerCase()}. The one-year scan can take longer and may have partial coverage.`} />}
+    {!error && <div className="loading-audio"><RecapAudio autoStart/></div>}
     <Link href={walletUrl}>Back to home ↗</Link>
   </main>;
 
@@ -227,7 +222,7 @@ export default function WrappedView({address,period,replay=false}:{address:strin
       {chapter !== FINAL && <RecapAtmosphere key={chapter} chapter={chapter} data={data} animate={ambient}/>}
       <div className="wrapped-copy" aria-live="polite">
         {chapter !== FINAL && !slide.legend && <><span className="wrapped-label">{slide.label}</span><h1 aria-label={slide.title}>{slide.title.split(' ').map((word,index)=><span className="story-title-mask" aria-hidden="true" key={`${word}-${index}`}><span className="story-title-word">{word}</span></span>)}</h1></>}
-         {slide.figure && <div className="wrapped-figure"><span aria-label={slide.figure}><span className="story-count" aria-hidden="true" data-count={slide.figure.replaceAll(',','')}>{slide.figure}</span></span><small>{slide.unit}</small></div>}
+         {slide.figure && <div className="wrapped-figure" style={{'--figure-chars':slide.figure.length} as CSSProperties}><span className="story-figure-value" aria-label={slide.figure}><span className="story-count" aria-hidden="true" data-count={slide.figure.replaceAll(',','')}>{slide.figure}</span></span><small>{slide.unit}</small></div>}
          {slide.items && <ol className="wrapped-ranking" ref={rankingRef} aria-label="Ranked cards; scroll horizontally for more" tabIndex={0}
            onClick={event=>event.stopPropagation()}
            onTouchStart={event=>event.stopPropagation()} onTouchEnd={event=>event.stopPropagation()}>

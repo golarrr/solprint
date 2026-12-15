@@ -8,6 +8,7 @@ import { isSolanaAddress } from '../lib/address.mjs';
 import HeroImprint from './HeroImprint';
 import LastRecap from './LastRecap';
 import './Landing.css';
+import {startRecapAudio} from '../lib/recap-audio';
 
 export default function Experience() {
   const router = useRouter();
@@ -46,6 +47,7 @@ export default function Experience() {
       return;
     }
     setError(''); setOpening(true);
+    void startRecapAudio();
     router.push(`/wrapped/${encodeURIComponent(publicAddress)}?period=oneyear`);
   }
 
